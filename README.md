@@ -16,6 +16,7 @@ Version 0.1.0, targeting GNOME Shell 51. The extension is not yet published on e
 
 - **Panel usage**: monthly used or remaining, 5-hour or weekly remaining, or the least remaining of the three windows.
 - **Panel detail**: optionally append a compact reset countdown or the next DeepSeek transition.
+- **Monthly gauge**: a full-width allowance gauge with 75% and 90% threshold marks.
 - **Panel position**: place the meter on the left, center or right of the top panel.
 - **All three Go windows**: 5-hour, weekly and monthly percentages with reset times.
 - **Optional allowance estimate**: `≈ $43.80 of $60`, hidden by default; derived from the authoritative percentage.
@@ -122,7 +123,7 @@ The repository uses TypeScript 7 and pnpm 12, both pinned by `mise.toml`. TypeSc
 
 - **Unit tests**: peak boundaries, weekends and Chinese holidays, Kathmandu/UTC clock formatting, allowance math, token formatting, response parsing, CLI error classification, panel metrics, panel detail, panel placement and backoff.
 - **GJS smoke test**: real `Gio.Subprocess` gateway against a fake `opencode` binary.
-- **UI test**: opens the real popup in a nested GNOME Shell and verifies the panel label, menu size, ring/bar/timeline allocation, optional estimate, peak, token and panel-detail labels.
+- **UI test**: opens the real popup in a nested GNOME Shell and verifies the panel label, menu size, gauge/bar/timeline allocation, optional estimate, peak, token and panel-detail labels.
 - **Live smoke test**: `OPENCODE_GO_METER_LIVE=1 mise exec -- pnpm test:live` against the running local OpenCode service.
 
 ## Packaging notes

@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Replaced Prettier and oxlint with Biome 2.6.
 - Simplified the popup hierarchy: optional estimates, no plan price in the header, no repeated peak schedule text, and a fixed-height status chip.
+- Replaced the monthly ring with a threshold gauge, made the window bars full width, and moved reset countdowns below their bars.
 - Moved the plan price from the popup header to About.
 
 ### Fixed
