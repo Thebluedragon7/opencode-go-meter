@@ -50,7 +50,7 @@ with `Gio.Subprocess`, no shell, fixed arguments, stdout/stderr pipes, an 8s/20s
 
 `PanelIndicator` builds the panel button, popup section and native actions. The extension places it in the left, center or right panel box from the `panel-position` setting; changing the setting recreates the indicator in the new box while keeping the usage service state. The label composes a `panel-metric` value with an optional `panel-detail` reset countdown or DeepSeek transition; a minute timer keeps the detail current. `PopupContent` owns the custom actor tree and updates labels/bars on state or clock changes. The drawing widgets use Cairo; the gauge fill and timeline now marker pick up the GNOME accent color.
 
-The popup is fixed at 360px of content and 374px total. Measured height with all sections is 436px at 1280×800; the offline state is 298px. Both fit a 768px screen with the top panel.
+The popup is fixed at 400px of content and 414px total. Measured height with all sections is 460px at 1280×800; the offline state is 316px. Both fit a 768px screen with the top panel.
 
 ## Build
 

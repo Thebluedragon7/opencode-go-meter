@@ -18,11 +18,11 @@ A quiet instrument, not a dashboard. The panel is a fuel gauge. The popup is a s
 
 ## Popup anatomy
 
-Measured in the nested-shell UI test: **374×436**, content **360×316** at 1280×800. Limited usage measures the same; the offline state is **374×298**. This fits a 768px-tall screen with the panel.
+Measured in the nested-shell UI test: **414×460**, content **400×340** at 1280×800. Limited usage measures the same; the offline state is **414×316**. This fits a 768px-tall screen with the panel.
 
 1. Header: `OpenCode Go`; workspace name; centered peak/holiday chip.
-2. Hero: `This month`, reset countdown, `27% left`, `73% used`, and a full-width 328×10 threshold gauge with 75/90 marks. The optional `≈ $43.80 of $60` estimate sits below the gauge.
-3. Windows: `5-hour` and `Week` rows with a full-width 328×5 bar, percentage on the label line, and reset countdown below the bar.
+2. Hero: `This month`, reset countdown, `27% left`, `73% used`, and a full-width 356×12 threshold gauge with 75/90 marks. The optional `≈ $43.80 of $60` estimate sits below the gauge.
+3. Windows: `5-hour` and `Week` rows with a full-width 356×6 bar, percentage on the label line, and reset countdown below the bar.
 4. DeepSeek pricing: live state, a next-peak range line, a compact countdown line, a local-day `00–24` timeline with amber peak bands and a moving now marker, and local-time tick labels.
 5. Local tokens: input, output, reasoning; cache footnote; `this device`.
 6. Status: hidden in the healthy state; shown only for stale/error data.
@@ -30,10 +30,10 @@ Measured in the nested-shell UI test: **374×436**, content **360×316** at 1280
 
 ## Visual system
 
-- Spacing: 16px between popup sections, 10px between window rows, 4–6px inside text groups, 16px popup side padding. The local-day timeline uses 10px between title, status, strip and tick labels. No internal dividers; section titles and spacing carry structure.
-- Type: system font. Remaining value 1.35em/700; used value 0.9em/600; section titles 0.82em/700; body 0.9em; captions 0.78em at 66% opacity; timeline ticks 0.72em. Tabular figures for numeric labels.
-- Color: theme foreground; neutral track `rgba(0.5, 0.5, 0.5, 0.22)`; GNOME accent for healthy progress and the now marker; `#e5a50a` warning and peak; `#e01b24` critical. The gauge thresholds use neutral gray marks so they remain visible over any status fill.
-- The chip is a fixed-height 22px pill with 6px internal gap and centered contents. The timeline is a 10px track with 3px now marker.
+- Spacing: 24px between popup sections, 18px between window rows, 5–8px inside text groups, 22px popup padding. The local-day timeline uses 16px between title, status, countdown, strip and tick labels. No internal dividers; section titles and spacing carry structure.
+- Type: system font. Remaining value 1.35em/700; used value 0.9em/600; section titles 0.84em/700; body 0.92em; captions 0.8em at 66% opacity; timeline ticks 0.74em. Tabular figures for numeric labels.
+- Color: theme foreground; neutral track `rgba(0.5, 0.5, 0.5, 0.22)`; GNOME accent for healthy progress and the now marker; off-peak green `#2ec27e`, peak orange `#ff7800`, holiday blue `#3584e4`; warning `#e5a50a` and critical `#e01b24`. The gauge thresholds use neutral gray marks so they remain visible over any status fill.
+- The chip is a fixed-height 24px pill with 9px internal gap and centered contents. The timeline is a 12px track with 3px now marker.
 - The gauge, bars and timeline are drawn with Cairo; the gauge fill and now marker use the user's GNOME accent color in the healthy state.
 - No nested cards. No decorative dividers.
 - No custom motion. Native menu animation only.
