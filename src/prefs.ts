@@ -251,7 +251,11 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
                 modal: true,
                 application_name: 'OpenCode Go Meter',
                 version: EXTENSION_VERSION,
-                developer_name: 'Milan Gurung',
+                developer_name: 'Milan Gurung (thebluedragon7)',
+                developers: [
+                    'Milan Gurung (thebluedragon7) https://github.com/Thebluedragon7',
+                ],
+                designers: ['Milan Gurung (thebluedragon7)'],
                 comments:
                     'A calm panel meter for OpenCode Go usage, estimated allowance value, local token counts and DeepSeek peak hours.',
                 website: 'https://github.com/Thebluedragon7/opencode-go-meter',
@@ -259,6 +263,11 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
                 license_type: Gtk.License.GPL_2_0,
                 copyright: '© 2026 Milan Gurung',
             });
+            about.add_credit_section('Built with', [
+                'OpenCode https://opencode.ai',
+                'DeepSeek https://www.deepseek.com',
+                'GNOME https://www.gnome.org',
+            ]);
             about.present();
         });
         group.add(row);
