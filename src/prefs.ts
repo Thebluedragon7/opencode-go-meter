@@ -33,21 +33,25 @@ function createSpinRow(
     step: number,
     digits: number,
 ): Adw.SpinRow {
+    // Set bounds before the value: the default upper bound is 0, so a value
+    // passed in the constructor can be clamped to 0 before upper is applied.
     const adjustment = new Gtk.Adjustment({
-        value,
         lower,
         upper,
         step_increment: step,
         page_increment: step * 5,
         page_size: 0,
     });
+    adjustment.set_value(value);
 
-    return new Adw.SpinRow({
+    const row = new Adw.SpinRow({
         title,
         subtitle,
         adjustment,
         digits,
     });
+    row.value = value;
+    return row;
 }
 
 export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
