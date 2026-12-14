@@ -114,10 +114,11 @@ assert.ok(
     healthy.menuHeight > 300 && healthy.menuHeight < 740,
     `menu height ${healthy.menuHeight}`,
 );
-assert.ok(healthy.ringSize[0] > 60 && healthy.ringSize[1] > 60, `ring ${healthy.ringSize}`);
+assert.deepEqual(healthy.gaugeSize, [328, 10]);
+assert.match(healthy.gaugeAccessible, /Warning threshold 75%, critical 90%/);
 assert.ok(healthy.stripSize[0] > 200 && healthy.stripSize[1] > 0, `strip ${healthy.stripSize}`);
-assert.ok(healthy.barSize[0] > 150 && healthy.barSize[1] > 0, `bar ${healthy.barSize}`);
-assert.equal(healthy.ringPercent, '73%');
+assert.ok(healthy.barSize[0] > 300 && healthy.barSize[1] > 0, `bar ${healthy.barSize}`);
+assert.equal(healthy.heroUsed, '73% used');
 assert.equal(healthy.heroRemaining, '27% left');
 assert.match(healthy.heroReset, /^resets in /);
 assert.equal(healthy.detailVisible, false);
@@ -126,16 +127,17 @@ assert.equal(healthy.inputTokens, '73.44M');
 assert.equal(healthy.outputTokens, '6.45M');
 assert.equal(healthy.reasoningTokens, '9.49M');
 assert.match(healthy.tokenFoot, /cached/);
-assert.ok(healthy.peakStatus.length > 0);
+assert.match(healthy.peakStatus, /^Next peak \d{2}:\d{2}–\d{2}:\d{2}$/);
+assert.match(healthy.peakCountdown, /^in /);
 assert.ok(healthy.accessibleName.includes('Monthly allowance'));
 
 const limited = payload.limited;
 assert.equal(limited.panelLabel, 'Go limit');
-assert.equal(limited.ringPercent, '100%');
+assert.equal(limited.heroUsed, '100% used');
 assert.equal(limited.heroRemaining, '0% left');
 assert.equal(limited.estimateVisible, false);
 assert.ok(limited.menuHeight < 740, `limited menu height ${limited.menuHeight}`);
-assert.ok(limited.ringSize[0] > 60, `limited ring ${limited.ringSize}`);
+assert.deepEqual(limited.gaugeSize, [328, 10]);
 
 const offline = payload.offline;
 assert.equal(offline.panelLabel, 'Go —');
@@ -177,7 +179,7 @@ for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {
     const shotInfo = existsSync(shot) ? ` shot=${shot}` : '';
     console.log(
         `  ${scenario}: panel=${JSON.stringify(data.panelLabel)} box=${data.panelBox} ` +
-            `menu=${data.menuWidth}x${data.menuHeight} ring=${JSON.stringify(data.ringSize)} ` +
+            `menu=${data.menuWidth}x${data.menuHeight} gauge=${JSON.stringify(data.gaugeSize)} ` +
             `bar=${JSON.stringify(data.barSize)}${shotInfo}`,
     );
 }

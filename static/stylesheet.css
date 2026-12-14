@@ -77,13 +77,14 @@
     font-size: 0.76em;
 }
 
-.ogm-divider {
-    height: 1px;
-    background-color: rgba(128, 128, 128, 0.25);
+.ogm-hero-remaining {
+    font-size: 1.35em;
+    font-weight: 700;
+    font-feature-settings: 'tnum';
 }
 
-.ogm-hero-remaining {
-    font-size: 1.05em;
+.ogm-hero-used {
+    font-size: 0.9em;
     font-weight: 600;
     font-feature-settings: 'tnum';
 }
@@ -97,16 +98,6 @@
     font-size: 0.9em;
     font-weight: 700;
     font-feature-settings: 'tnum';
-}
-
-.ogm-ring-number {
-    font-size: 1.35em;
-    font-weight: 700;
-    font-feature-settings: 'tnum';
-}
-
-.ogm-ring-unit {
-    font-size: 0.64em;
 }
 
 .ogm-token-value {
@@ -151,7 +142,7 @@
 }
 
 .ogm-timeline-tick {
-    font-size: 0.68em;
+    font-size: 0.72em;
     font-feature-settings: 'tnum';
 }
 
