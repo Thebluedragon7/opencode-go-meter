@@ -81,9 +81,9 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         window.add(page);
 
         this._buildPanelGroup(page, settings);
+        this._buildPopupGroup(page, settings);
         this._buildRefreshGroup(page, settings);
         this._buildEstimateGroup(page, settings);
-        this._buildPeakGroup(page, settings);
         this._buildSourceGroup(page, settings);
         this._buildAboutGroup(page, window, settings);
     }
@@ -241,17 +241,16 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         syncEstimateRows();
     }
 
-    private _buildPeakGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
+    private _buildPopupGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
         const group = new Adw.PreferencesGroup({
-            title: 'DeepSeek',
-            description:
-                'Peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday to Friday. Chinese public holidays are off-peak all day.',
+            title: 'Popup content',
+            description: 'Choose which supporting sections appear below the usage summary.',
         });
         page.add(group);
 
         const peakRow = new Adw.SwitchRow({
-            title: 'Show peak hours',
-            subtitle: 'Adds the DeepSeek timeline and next transition to the popup.',
+            title: 'Show DeepSeek timeline',
+            subtitle: 'Adds the pricing timeline and next transition to the popup.',
             active: settings.get_boolean('show-peak'),
         });
         peakRow.connect('notify::active', () => {
