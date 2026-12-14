@@ -1,7 +1,7 @@
 # 0002 · TypeScript 7 with oxlint
 
 - Date: 2026-12-14
-- Status: accepted
+- Status: superseded by [0009](0009-biome-and-hooks.md)
 
 ## Context
 

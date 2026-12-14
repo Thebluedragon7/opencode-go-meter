@@ -1,7 +1,0 @@
-dist/
-node_modules/
-pnpm-lock.yaml
-LICENSE
-schemas/
-docs/screenshots/
-*.zip

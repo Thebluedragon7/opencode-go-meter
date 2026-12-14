@@ -37,6 +37,7 @@ The extension calls the local OpenCode server through `opencode api`. It does no
 mise trust
 mise install
 mise run setup
+mise run hooks
 mise run check
 mise run pack
 gnome-extensions install --force dist/opencode-go-meter@thebluedragon7.github.io.shell-extension.zip
@@ -91,15 +92,19 @@ Everything goes through mise:
 mise trust
 mise install
 mise run setup      # pnpm install --frozen-lockfile
-mise run check      # format, lint, typecheck, unit tests
+mise run hooks      # install local Lefthook hooks (commitlint, Biome, shexli)
+mise run check      # Biome, typecheck, unit tests
 mise run build      # tsc + stage runtime assets
 mise run pack       # build, zip, verify package contents
 mise run test-gjs   # real Gio.Subprocess gateway smoke test
 mise run test-ui    # open the real popup in a nested headless shell
 mise run shexli     # shexli static analysis in an isolated .shexli-venv
+mise run changelog  # preview conventional-commit release notes
 mise run dev        # nested GNOME Shell with fixture data
 OGM_USE_REAL=1 mise run dev  # nested shell against real OpenCode
 ```
+
+Local hooks are optional per clone: `mise run hooks` installs commitlint on commit messages, Biome on staged files, and check/GJS/shexli on push. Bypass them with `LEFTHOOK=0` when necessary.
 
 `mise run dev` uses a fake `opencode` binary and fixture data by default, so UI work is deterministic. Set `OGM_FAKE_STATE=warning`, `critical`, `limited`, `no-plan`, `empty-tokens`, `offline`, `auth`, `unsupported`, or `cli-failed` to exercise other states. `OGM_HEADLESS=1` runs the nested shell without a window.
 

@@ -429,7 +429,7 @@ export class PopupContent {
         const ranges = segments.map(
             (segment) => `${formatClock(segment.startMs)}–${formatClock(segment.endMs)}`,
         );
-        let schedule;
+        let schedule: string;
         if (peak.kind === 'holiday') {
             schedule = `Chinese holiday · ${peak.holidayName ?? 'off-peak'} · all day`;
         } else if (ranges.length > 0) {

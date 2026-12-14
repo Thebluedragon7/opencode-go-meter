@@ -10,20 +10,23 @@ The project uses [mise](https://mise.jdx.dev/) for the toolchain and pnpm for de
 mise trust
 mise install
 mise run setup
+mise run hooks
 mise run check
 ```
 
-`mise.toml` pins Node 24.24.0, pnpm 12.29.0, Python 3.14.10 and uv 0.13.10. Do not add a separate Node or pnpm version file. Python tools such as shexli run in the project-local `.shexli-venv` created with mise's uv; do not install them into the system Python.
+`mise.toml` pins Node 24.24.0, pnpm 12.29.0, Python 3.14.10, uv 0.13.10 and Lefthook 2.3.3. Do not add a separate Node or pnpm version file. Python tools such as shexli run in the project-local `.shexli-venv` created with mise's uv; do not install them into the system Python.
 
 ## Everyday commands
 
 ```bash
-mise run check      # prettier, oxlint, typecheck, unit tests
+mise run check      # Biome, typecheck, unit tests
+mise run hooks      # install local Lefthook hooks
 mise run build      # tsc emit + runtime asset staging
 mise run pack       # build, zip, verify contents
 mise run test-gjs   # GJS gateway integration smoke test
 mise run test-ui    # real popup in a nested GNOME Shell
 mise run shexli     # official extensions.gnome.org static analysis
+mise run changelog  # preview conventional-commit release notes
 mise run dev        # nested shell with fixture data
 ```
 
@@ -35,7 +38,20 @@ Use `OGM_FAKE_STATE=limited`, `offline`, `no-plan`, `empty-tokens` and similar v
 - Relative imports use `.ts`; `tsc` rewrites them to `.js` in `dist/extension`.
 - No enums, parameter properties or runtime namespaces. Tests run the TypeScript source directly on Node 24.
 - `tsc` is the only transpiler. Do not add a bundler, minifier or source maps to the shipped package.
-- Oxlint is used instead of typescript-eslint because the current typescript-eslint release does not support TypeScript 7 yet. Prettier owns formatting.
+- Biome 2.6 owns formatting and linting. `biome.json` matches the existing style: four spaces, single quotes, semicolons, trailing commas and 100-column lines.
+- Biome runs across TypeScript, JavaScript, JSON, Markdown, YAML and CSS. GJS-only test harnesses are excluded from linting because they use shell globals.
+
+## Local hooks
+
+Lefthook installs local Git hooks with `mise run hooks`:
+
+- `commit-msg`: commitlint enforces Conventional Commits.
+- `pre-commit`: Biome checks and formats staged files, then re-stages safe fixes.
+- `pre-push`: `mise run check`, `mise run test-gjs` and `mise run shexli`.
+
+Use `LEFTHOOK=0 git commit` only when you intentionally need to bypass the hooks. `mise run test-ui` is not in pre-push because it needs a running GNOME Shell; run it manually for UI changes.
+
+Release notes are previewed with `mise run changelog` and generated from conventional commits by changelogen. Keep `CHANGELOG.md` curated at release time; there is no Changesets workflow.
 
 ## Code style
 

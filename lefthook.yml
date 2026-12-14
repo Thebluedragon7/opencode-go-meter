@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+commit-msg:
+    jobs:
+        - name: commitlint
+          run: pnpm exec commitlint --edit {1}
+
+pre-commit:
+    jobs:
+        - name: biome
+          glob: "*.{ts,js,mjs,json,jsonc,md,yml,yaml,css}"
+          run: pnpm exec biome check --write {staged_files}
+          stage_fixed: true
+
+pre-push:
+    jobs:
+        - name: check
+          run: mise run check
+        - name: gjs
+          run: mise run test-gjs
+        - name: shexli
+          run: mise run shexli

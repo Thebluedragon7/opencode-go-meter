@@ -3,6 +3,7 @@ node = "24.24.0"
 pnpm = "12.29.0"
 python = "3.14.10"
 uv = "0.13.10"
+lefthook = "2.3.3"
 
 [tasks.setup]
 description = "Install dependencies from the lockfile"
@@ -29,6 +30,16 @@ run = "pnpm pack:extension"
 description = "Run shexli static analysis on the packed extension in an isolated venv"
 depends = ["pack"]
 run = "node scripts/run-shexli.mjs"
+
+[tasks.hooks]
+description = "Install local Git hooks with Lefthook"
+depends = ["setup"]
+run = "lefthook install"
+
+[tasks.changelog]
+description = "Preview release notes from conventional commits"
+depends = ["setup"]
+run = "pnpm exec changelogen --no-output"
 
 [tasks.test-gjs]
 description = "Run GJS integration tests against the built gateway"

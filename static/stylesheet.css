@@ -1,9 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
-.ogm-panel-box {
-    spacing: 5px;
-}
-
 .ogm-panel-label {
     min-width: 4.6em;
     text-align: center;
@@ -147,10 +143,6 @@
 
 .ogm-empty-body {
     font-size: 0.84em;
-}
-
-.ogm-empty-icon {
-    icon-size: 28px;
 }
 
 .ogm-bar {
