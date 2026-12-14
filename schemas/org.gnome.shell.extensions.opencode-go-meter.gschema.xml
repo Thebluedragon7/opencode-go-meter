@@ -6,6 +6,8 @@
       <choices>
         <choice value="monthly-used"/>
         <choice value="monthly-left"/>
+        <choice value="rolling-left"/>
+        <choice value="weekly-left"/>
         <choice value="least-left"/>
       </choices>
       <default>'monthly-used'</default>
@@ -13,6 +15,19 @@
       <description>
         Which usage value the panel label shows. "least-left" selects the
         window with the smallest remaining percentage.
+      </description>
+    </key>
+    <key name="panel-detail" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="reset"/>
+        <choice value="deepseek"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Secondary detail shown in the panel</summary>
+      <description>
+        Adds a compact reset countdown or the next DeepSeek peak/off-peak
+        transition after the panel metric.
       </description>
     </key>
     <key name="panel-position" type="s">
@@ -52,6 +67,23 @@
       <summary>Plan price in US cents</summary>
       <description>
         The subscription price shown in the popup header. Set to 0 to hide it.
+      </description>
+    </key>
+    <key name="show-warning-dot" type="b">
+      <default>true</default>
+      <summary>Show the panel warning dot</summary>
+      <description>
+        Shows an orange dot when a usage window is 75% used and a red dot at
+        90% or when a window is limited.
+      </description>
+    </key>
+    <key name="show-estimate" type="b">
+      <default>false</default>
+      <summary>Show dollar estimates in the popup</summary>
+      <description>
+        Adds a locally calculated allowance value to the popup. The percentage
+        is authoritative; dollar values are estimates from the configured
+        monthly allowance.
       </description>
     </key>
     <key name="show-peak" type="b">

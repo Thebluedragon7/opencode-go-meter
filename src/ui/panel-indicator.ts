@@ -12,9 +12,10 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { POPUP_TICK_SECONDS, WINDOW_LABELS } from '../lib/constants.ts';
 import { describeError } from '../lib/errors.ts';
 import { formatPercent } from '../lib/format.ts';
+import { getPanelDetailText, parsePanelDetail, parsePanelMetric } from '../lib/panel-label.ts';
 import { getPeakState } from '../lib/peak-hours.ts';
 import { deriveUsageStatus, getDashboardUrl, getPanelDisplay } from '../lib/usage-model.ts';
-import type { PanelMetric, ServiceState } from '../lib/types.ts';
+import type { ServiceState } from '../lib/types.ts';
 import { PopupContent } from './popup-content.ts';
 
 export interface PanelIndicatorCallbacks {
@@ -23,14 +24,6 @@ export interface PanelIndicatorCallbacks {
     onRefresh: () => void;
     onDashboard: (url: string) => void;
     onSettings: () => void;
-}
-
-function parsePanelMetric(value: string): PanelMetric {
-    if (value === 'monthly-left' || value === 'least-left') {
-        return value;
-    }
-
-    return 'monthly-used';
 }
 
 export class PanelIndicator extends PanelMenu.Button {
@@ -43,12 +36,14 @@ export class PanelIndicator extends PanelMenu.Button {
     private readonly _panelBox: St.BoxLayout;
     private readonly _dot: St.Widget;
     private readonly _label: St.Label;
+    private readonly _detailLabel: St.Label;
     private readonly _content: PopupContent;
     private readonly _refreshItem: PopupMenu.PopupImageMenuItem;
     private readonly _menu: PopupMenu.PopupMenu;
     private _state: Readonly<ServiceState> | null = null;
     private _popupOpen = false;
     private _tickId = 0;
+    private _detailTickId = 0;
 
     constructor(settings: Gio.Settings, callbacks: PanelIndicatorCallbacks) {
         super(0.5, 'OpenCode Go Meter');
@@ -72,8 +67,15 @@ export class PanelIndicator extends PanelMenu.Button {
             style_class: 'ogm-panel-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._detailLabel = new St.Label({
+            text: '',
+            style_class: 'ogm-panel-detail',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._detailLabel.visible = false;
         this._panelBox.add_child(this._dot);
         this._panelBox.add_child(this._label);
+        this._panelBox.add_child(this._detailLabel);
         this.add_child(this._panelBox);
         this.accessible_name = 'OpenCode Go usage';
 
@@ -110,20 +112,14 @@ export class PanelIndicator extends PanelMenu.Button {
         this._menu.connect('open-state-changed', (_menu, open) => this._onOpenChanged(open));
         this.connect('destroy', () => {
             this._stopTick();
+            this._stopDetailTick();
             this._state = null;
         });
     }
 
     render(state: Readonly<ServiceState>): void {
         this._state = state;
-        const metric = parsePanelMetric(this._settings.get_string('panel-metric'));
-        const display = getPanelDisplay(state, metric);
-
-        this._label.text = display.text;
-        this._dot.visible = display.dot !== null;
-        if (display.dot) {
-            this._dot.style_class = `ogm-dot ogm-dot-${display.dot}`;
-        }
+        this._updatePanelText(state);
 
         if (state.limitsError) {
             this._panelBox.opacity = state.limits ? 175 : 155;
@@ -131,10 +127,56 @@ export class PanelIndicator extends PanelMenu.Button {
             this._panelBox.opacity = 255;
         }
 
-        this.accessible_name = this._buildAccessibleName(state);
         this._refreshItem.sensitive = !state.isRefreshingLimits;
         this._refreshItem.label.text = state.isRefreshingLimits ? 'Refreshing…' : 'Refresh now';
         this._content.render(state);
+    }
+
+    private _updatePanelText(state: Readonly<ServiceState>): void {
+        const nowMs = Date.now();
+        const metric = parsePanelMetric(this._settings.get_string('panel-metric'));
+        const detail = parsePanelDetail(this._settings.get_string('panel-detail'));
+        const display = getPanelDisplay(state, metric);
+        const detailText = getPanelDetailText(state, metric, detail, nowMs);
+
+        this._label.text = display.text;
+        this._detailLabel.text = detailText;
+        this._detailLabel.visible = detailText.length > 0;
+        this._dot.visible = this._settings.get_boolean('show-warning-dot') && display.dot !== null;
+        if (display.dot) {
+            this._dot.style_class = `ogm-dot ogm-dot-${display.dot}`;
+        }
+
+        this._syncDetailTick(detail);
+        this.accessible_name = this._buildAccessibleName(state);
+    }
+
+    private _syncDetailTick(detail: string): void {
+        if (detail === 'none') {
+            this._stopDetailTick();
+            return;
+        }
+
+        if (this._detailTickId !== 0) {
+            return;
+        }
+
+        this._detailTickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
+            if (!this._state) {
+                this._detailTickId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+
+            this._updatePanelText(this._state);
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    private _stopDetailTick(): void {
+        if (this._detailTickId !== 0) {
+            GLib.source_remove(this._detailTickId);
+            this._detailTickId = 0;
+        }
     }
 
     refreshSettings(): void {

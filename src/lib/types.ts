@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 export type WindowKey = 'rolling' | 'weekly' | 'monthly';
-export type PanelMetric = 'monthly-used' | 'monthly-left' | 'least-left';
+export type PanelMetric =
+    'monthly-used' | 'monthly-left' | 'rolling-left' | 'weekly-left' | 'least-left';
+export type PanelDetail = 'none' | 'reset' | 'deepseek';
 export type PanelPosition = 'left' | 'center' | 'right';
 export type PeakKind = 'peak' | 'off-peak' | 'holiday';
 export type StatusLevel = 'ok' | 'warning' | 'critical' | 'limited' | 'unknown';

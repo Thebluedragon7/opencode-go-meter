@@ -7,6 +7,7 @@ import {
     formatAllowanceEstimate,
     formatCachedPercent,
     formatClock,
+    formatCompactDuration,
     formatDuration,
     formatNextTransition,
     formatPercent,
@@ -50,6 +51,11 @@ test('formats durations, resets and relative updates', () => {
     assert.equal(formatDuration(12 * MINUTE), '12m');
     assert.equal(formatDuration(59_000), '<1m');
     assert.equal(formatDuration(0), '0m');
+    assert.equal(formatCompactDuration(DAY + 14 * HOUR), '1d');
+    assert.equal(formatCompactDuration(4 * HOUR + 39 * MINUTE), '4h');
+    assert.equal(formatCompactDuration(12 * MINUTE), '12m');
+    assert.equal(formatCompactDuration(30_000), '<1m');
+    assert.equal(formatCompactDuration(0), '0m');
     assert.equal(formatResetRelative(1_000 + 4 * HOUR, 1_000), 'Resets in 4h');
     assert.equal(formatResetRelative(1_000, 2_000), 'Resets shortly');
     assert.equal(formatNextTransition(1_000 + 2 * HOUR + 5 * MINUTE, 1_000), 'in 2h 05m');

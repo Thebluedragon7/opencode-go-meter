@@ -13,6 +13,9 @@ import { PanelIndicator } from './ui/panel-indicator.ts';
 
 const RENDER_SETTINGS_KEYS = [
     'panel-metric',
+    'panel-detail',
+    'show-warning-dot',
+    'show-estimate',
     'monthly-allowance-cents',
     'plan-price-cents',
     'show-peak',

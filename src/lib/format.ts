@@ -105,6 +105,30 @@ export function formatDuration(milliseconds: number): string {
     return '<1m';
 }
 
+export function formatCompactDuration(milliseconds: number): string {
+    if (!Number.isFinite(milliseconds) || milliseconds <= 0) {
+        return '0m';
+    }
+
+    const totalMinutes = Math.floor(milliseconds / 60_000);
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+
+    if (days > 0) {
+        return `${days}d`;
+    }
+
+    if (hours > 0) {
+        return `${hours}h`;
+    }
+
+    if (totalMinutes > 0) {
+        return `${totalMinutes}m`;
+    }
+
+    return '<1m';
+}
+
 export function formatResetRelative(resetsAtMs: number, nowMs: number): string {
     const remaining = resetsAtMs - nowMs;
     if (remaining <= 0) {

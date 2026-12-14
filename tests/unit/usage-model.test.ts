@@ -10,6 +10,7 @@ import {
     deriveUsageStatus,
     getDashboardUrl,
     getPanelDisplay,
+    getPanelMetricWindow,
     getLeastRemainingPercent,
     parseServerInfo,
     parseSessionStats,
@@ -194,6 +195,20 @@ test('derives panel text for each metric and the limit state', () => {
     });
     assert.equal(getLeastRemainingPercent(limits), 27);
     assert.equal(getPanelDisplay(state(limits), 'least-left').text, 'Go 27%');
+    assert.deepEqual(getPanelDisplay(state(limits), 'rolling-left'), {
+        text: 'Go 90%',
+        level: 'ok',
+        dot: null,
+    });
+    assert.deepEqual(getPanelDisplay(state(limits), 'weekly-left'), {
+        text: 'Go 96%',
+        level: 'ok',
+        dot: null,
+    });
+    assert.equal(getPanelMetricWindow(limits, 'rolling-left').key, 'rolling');
+    assert.equal(getPanelMetricWindow(limits, 'weekly-left').key, 'weekly');
+    assert.equal(getPanelMetricWindow(limits, 'least-left').key, 'monthly');
+    assert.equal(getPanelMetricWindow(limits, 'monthly-left').key, 'monthly');
 
     assert.deepEqual(getPanelDisplay(state(snapshot(96, 4, 73)), 'least-left'), {
         text: 'Go 4%',

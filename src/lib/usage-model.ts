@@ -264,6 +264,24 @@ export function getLeastRemainingPercent(snapshot: UsageSnapshot): number {
     return Math.max(0, Math.min(...remaining));
 }
 
+export function getPanelMetricWindow(snapshot: UsageSnapshot, metric: PanelMetric): UsageWindow {
+    if (metric === 'rolling-left') {
+        return snapshot.rolling;
+    }
+
+    if (metric === 'weekly-left') {
+        return snapshot.weekly;
+    }
+
+    if (metric === 'least-left') {
+        return [snapshot.rolling, snapshot.weekly, snapshot.monthly].reduce((least, window) =>
+            window.percent > least.percent ? window : least,
+        );
+    }
+
+    return snapshot.monthly;
+}
+
 export function getPanelDisplay(state: ServiceState, metric: PanelMetric): PanelDisplay {
     if (!state.limits) {
         return { text: 'Go —', level: 'unknown', dot: null };
@@ -277,6 +295,10 @@ export function getPanelDisplay(state: ServiceState, metric: PanelMetric): Panel
     let value: number;
     if (metric === 'monthly-left') {
         value = 100 - state.limits.monthly.percent;
+    } else if (metric === 'rolling-left') {
+        value = 100 - state.limits.rolling.percent;
+    } else if (metric === 'weekly-left') {
+        value = 100 - state.limits.weekly.percent;
     } else if (metric === 'least-left') {
         value = getLeastRemainingPercent(state.limits);
     } else {
