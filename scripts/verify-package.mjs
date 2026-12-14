@@ -88,5 +88,15 @@ const prefs = readFileSync(join(root, 'dist', 'extension', 'prefs.js'), 'utf8');
 assert.ok(!/gi:\/\/(?:St|Clutter|Shell|Meta)/.test(prefs), 'Shell-only import in prefs.js');
 assert.ok(!/from 'node:/.test(prefs), 'Node import in prefs.js');
 assert.ok(!/console\.log/.test(prefs), 'console.log in prefs.js');
+assert.ok(
+    prefs.includes(
+        "import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';",
+    ),
+    'prefs.js must import ExtensionPreferences from resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js',
+);
+assert.ok(
+    !prefs.includes('resource:///org/gnome/shell/extensions/prefs.js'),
+    'prefs.js uses the legacy lowercase prefs resource path that does not exist in GNOME 45+',
+);
 
 console.log(`Verified ${zipName}: ${entries.length} entries, runtime and package checks passed.`);
