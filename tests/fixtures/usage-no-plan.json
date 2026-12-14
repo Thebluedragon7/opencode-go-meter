@@ -1,0 +1,14 @@
+{
+    "location": {
+        "directory": "/home/example"
+    },
+    "data": {
+        "workspace": {
+            "id": "wrk_demo",
+            "name": "Demo Workspace",
+            "usageURL": "https://opencode.ai/console/wrk_demo/activity/overview"
+        },
+        "go": null,
+        "budgets": []
+    }
+}

@@ -1,0 +1,51 @@
+[tools]
+node = "24.24.0"
+pnpm = "12.29.0"
+python = "3.14.10"
+uv = "0.13.10"
+
+[tasks.setup]
+description = "Install dependencies from the lockfile"
+run = "pnpm install --frozen-lockfile"
+sources = ["package.json", "pnpm-lock.yaml", "mise.toml"]
+outputs = ["node_modules/.pnpm/lock.yaml"]
+
+[tasks.check]
+description = "Format check, lint, typecheck, and unit tests"
+depends = ["setup"]
+run = "pnpm check"
+
+[tasks.build]
+description = "Compile TypeScript and stage the extension runtime"
+depends = ["setup"]
+run = "pnpm build"
+
+[tasks.pack]
+description = "Build and create the EGO-ready extension zip"
+depends = ["setup"]
+run = "pnpm pack:extension"
+
+[tasks.shexli]
+description = "Run shexli static analysis on the packed extension in an isolated venv"
+depends = ["pack"]
+run = "node scripts/run-shexli.mjs"
+
+[tasks.test-gjs]
+description = "Run GJS integration tests against the built gateway"
+depends = ["build"]
+run = "pnpm test:gjs"
+
+[tasks.test-ui]
+description = "Open the real popup in a nested shell and verify rendered labels"
+depends = ["setup"]
+run = "pnpm test:ui"
+
+[tasks.dev]
+description = "Run a nested GNOME Shell with the extension installed"
+depends = ["setup"]
+run = "bash scripts/dev-shell.sh"
+
+[tasks.mock]
+description = "Start a fixture-backed fake opencode binary for UI states"
+depends = ["setup"]
+run = "node scripts/fake-opencode.mjs"

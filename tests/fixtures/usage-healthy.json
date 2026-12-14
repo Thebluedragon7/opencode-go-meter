@@ -1,0 +1,30 @@
+{
+    "location": {
+        "directory": "/home/example"
+    },
+    "data": {
+        "workspace": {
+            "id": "wrk_demo",
+            "name": "Demo Workspace",
+            "usageURL": "https://opencode.ai/console/wrk_demo/activity/overview"
+        },
+        "go": {
+            "rolling": {
+                "percent": 0,
+                "limited": false,
+                "resetsAt": 1797271545000
+            },
+            "weekly": {
+                "percent": 4,
+                "limited": false,
+                "resetsAt": 1797811200000
+            },
+            "monthly": {
+                "percent": 73,
+                "limited": false,
+                "resetsAt": 1797414489000
+            }
+        },
+        "budgets": []
+    }
+}

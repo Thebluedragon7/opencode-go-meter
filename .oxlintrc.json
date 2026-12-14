@@ -1,0 +1,23 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "categories": {
+        "correctness": "error"
+    },
+    "plugins": ["typescript", "oxc", "node"],
+    "env": {
+        "es2022": true,
+        "node": true
+    },
+    "ignorePatterns": [
+        "dist/**",
+        "node_modules/**",
+        "tests/fixtures/**",
+        "tests/gjs/**",
+        "tests/ui/**"
+    ],
+    "rules": {
+        "no-var": "error",
+        "prefer-const": "error",
+        "eqeqeq": "error"
+    }
+}

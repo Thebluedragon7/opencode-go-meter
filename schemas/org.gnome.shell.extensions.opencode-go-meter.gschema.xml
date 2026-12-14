@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.opencode-go-meter"
+          path="/org/gnome/shell/extensions/opencode-go-meter/">
+    <key name="panel-metric" type="s">
+      <choices>
+        <choice value="monthly-used"/>
+        <choice value="monthly-left"/>
+        <choice value="least-left"/>
+      </choices>
+      <default>'monthly-used'</default>
+      <summary>Metric shown in the panel</summary>
+      <description>
+        Which usage value the panel label shows. "least-left" selects the
+        window with the smallest remaining percentage.
+      </description>
+    </key>
+    <key name="refresh-interval" type="i">
+      <range min="60" max="600"/>
+      <default>300</default>
+      <summary>Refresh interval in seconds</summary>
+      <description>
+        How often the extension polls the local OpenCode CLI for usage limits.
+      </description>
+    </key>
+    <key name="monthly-allowance-cents" type="i">
+      <range min="0" max="100000000"/>
+      <default>6000</default>
+      <summary>Monthly included usage value in US cents</summary>
+      <description>
+        The dollar value of the monthly allowance, used only to estimate the
+        used and remaining allowance from the authoritative percentage. Set to
+        0 to hide dollar estimates.
+      </description>
+    </key>
+    <key name="plan-price-cents" type="i">
+      <range min="0" max="100000000"/>
+      <default>1000</default>
+      <summary>Plan price in US cents</summary>
+      <description>
+        The subscription price shown in the popup header. Set to 0 to hide it.
+      </description>
+    </key>
+    <key name="show-peak" type="b">
+      <default>true</default>
+      <summary>Show DeepSeek peak hours</summary>
+      <description>
+        Whether the popup shows the DeepSeek API peak and off-peak schedule.
+      </description>
+    </key>
+    <key name="show-tokens" type="b">
+      <default>true</default>
+      <summary>Show local token usage</summary>
+      <description>
+        Whether the popup shows token counts from this device's local OpenCode
+        history.
+      </description>
+    </key>
+    <key name="opencode-binary" type="s">
+      <default>'opencode'</default>
+      <summary>OpenCode CLI binary</summary>
+      <description>
+        Path to the OpenCode executable, or a command name resolved through
+        PATH. The extension uses it only to read usage statistics.
+      </description>
+    </key>
+  </schema>
+</schemalist>

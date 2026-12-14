@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.shell-extension.zip
+*.log
+*.tsbuildinfo
+.mise.local.toml
+.shexli-venv/
+.DS_Store

@@ -1,0 +1,90 @@
+{
+    "data": {
+        "range": {
+            "from": 1794822489000,
+            "to": 1797414489000
+        },
+        "sessions": 154,
+        "subagents": 390,
+        "prompts": 1007,
+        "steps": 66009,
+        "tokens": {
+            "input": 309866977,
+            "output": 24052121,
+            "reasoning": 35040929,
+            "cache": {
+                "read": 13444062560,
+                "write": 0
+            }
+        },
+        "cost": 0,
+        "tools": {
+            "mode": "summary",
+            "totals": {
+                "calls": 76493,
+                "succeeded": 76015,
+                "failed": 476,
+                "unfinished": 2
+            }
+        },
+        "activeDays": 59,
+        "streak": 23,
+        "activity": [],
+        "models": [
+            {
+                "model": {
+                    "id": "deepseek-v4.1-flash",
+                    "providerID": "opencode-go",
+                    "variant": "max"
+                },
+                "steps": 18699,
+                "tokens": {
+                    "input": 73440320,
+                    "output": 6451232,
+                    "reasoning": 9485129,
+                    "cache": {
+                        "read": 5074141627,
+                        "write": 0
+                    }
+                },
+                "cost": 0
+            },
+            {
+                "model": {
+                    "id": "deepseek-v4.1-flash",
+                    "providerID": "opencode-go",
+                    "variant": "default"
+                },
+                "steps": 3748,
+                "tokens": {
+                    "input": 1000,
+                    "output": 1000,
+                    "reasoning": 0,
+                    "cache": {
+                        "read": 0,
+                        "write": 0
+                    }
+                },
+                "cost": 0
+            },
+            {
+                "model": {
+                    "id": "not-go",
+                    "providerID": "openrouter",
+                    "variant": "default"
+                },
+                "steps": 9999,
+                "tokens": {
+                    "input": 999999999,
+                    "output": 999999999,
+                    "reasoning": 999999999,
+                    "cache": {
+                        "read": 999999999,
+                        "write": 999999999
+                    }
+                },
+                "cost": 42
+            }
+        ]
+    }
+}

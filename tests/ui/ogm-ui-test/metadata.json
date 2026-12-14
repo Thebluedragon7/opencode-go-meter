@@ -1,0 +1,6 @@
+{
+    "uuid": "ogm-ui-test@thebluedragon7.github.io",
+    "name": "OpenCode Go Meter UI Test",
+    "description": "Development-only UI harness. Not distributed.",
+    "shell-version": ["51"]
+}

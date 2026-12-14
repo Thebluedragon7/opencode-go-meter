@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const builtDir = join(root, 'dist', 'extension');
+const testSourceDir = join(root, 'tests', 'ui', 'ogm-ui-test');
+const workDir = '/tmp/opencode/ogm-ui-data';
+const fakeBinDir = '/tmp/opencode/ogm-ui-bin';
+const outputPath = '/tmp/opencode/ogm-ui-result.json';
+const screenshotDir = '/tmp/opencode/ogm-ui-shots';
+const logPath = '/tmp/opencode/ogm-ui-shell.log';
+const mainUuid = 'opencode-go-meter@thebluedragon7.github.io';
+const testUuid = 'ogm-ui-test@thebluedragon7.github.io';
+const extensionsDir = join(workDir, 'gnome-shell', 'extensions');
+
+assert.ok(existsSync(join(builtDir, 'extension.js')), 'Run pnpm build before the UI test');
+
+rmSync(workDir, { recursive: true, force: true });
+rmSync(fakeBinDir, { recursive: true, force: true });
+rmSync(outputPath, { force: true });
+rmSync(screenshotDir, { recursive: true, force: true });
+mkdirSync(extensionsDir, { recursive: true });
+mkdirSync(fakeBinDir, { recursive: true });
+mkdirSync(screenshotDir, { recursive: true });
+
+cpSync(builtDir, join(extensionsDir, mainUuid), { recursive: true });
+const schemaCompile = spawnSync(
+    'glib-compile-schemas',
+    ['--strict', join(extensionsDir, mainUuid, 'schemas')],
+    { encoding: 'utf8' },
+);
+assert.equal(
+    schemaCompile.status,
+    0,
+    schemaCompile.stderr || 'Failed to compile the settings schema for the UI test',
+);
+cpSync(testSourceDir, join(extensionsDir, testUuid), { recursive: true });
+symlinkSync(join(root, 'scripts', 'fake-opencode.mjs'), join(fakeBinDir, 'opencode'));
+
+const shellScript = `
+set -u
+export XDG_DATA_HOME=${JSON.stringify(workDir)}
+export PATH=${JSON.stringify(fakeBinDir)}:"$PATH"
+export OPENCODE_GO_METER_FAKE_STATE=healthy
+export OGM_UI_TEST_OUTPUT=${JSON.stringify(outputPath)}
+export OGM_UI_SCREENSHOT_DIR=${JSON.stringify(screenshotDir)}
+gnome-shell --headless --devkit --wayland --no-x11 --virtual-monitor 1280x800 >${JSON.stringify(logPath)} 2>&1 &
+pid=$!
+cleanup() {
+    gnome-extensions disable ${testUuid} >/dev/null 2>&1 || true
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+}
+trap cleanup EXIT
+for i in $(seq 1 40); do
+    gnome-extensions list >/dev/null 2>&1 && break
+    sleep 0.25
+done
+gnome-extensions enable ${mainUuid} >/dev/null 2>&1 || true
+sleep 1
+gnome-extensions enable ${testUuid} >/dev/null 2>&1 || true
+for i in $(seq 1 80); do
+    [ -s ${JSON.stringify(outputPath)} ] && exit 0
+    sleep 0.25
+done
+exit 1
+`;
+
+const result = spawnSync('dbus-run-session', ['--', 'bash', '-c', shellScript], {
+    encoding: 'utf8',
+    timeout: 35_000,
+});
+
+if (result.status !== 0 || !existsSync(outputPath)) {
+    const log = existsSync(logPath) ? readFileSync(logPath, 'utf8') : '';
+    console.error('UI test did not produce a result.');
+    console.error(result.stderr || result.error?.message || '');
+    console.error(log.split('\n').slice(-60).join('\n'));
+    process.exit(1);
+}
+
+const payload = JSON.parse(readFileSync(outputPath, 'utf8'));
+if (!payload.ok) {
+    console.error(payload.error);
+    console.error(payload.stack);
+    process.exit(1);
+}
+
+const healthy = payload.healthy;
+assert.equal(healthy.panelLabel, 'Go 73%');
+assert.equal(healthy.menuOpen, true);
+assert.ok(healthy.contentWidth >= 350, `content width ${healthy.contentWidth}`);
+assert.ok(healthy.contentHeight > 300, `content height ${healthy.contentHeight}`);
+assert.ok(healthy.menuWidth >= 350, `menu width ${healthy.menuWidth}`);
+assert.ok(
+    healthy.menuHeight > 300 && healthy.menuHeight < 740,
+    `menu height ${healthy.menuHeight}`,
+);
+assert.ok(healthy.ringSize[0] > 60 && healthy.ringSize[1] > 60, `ring ${healthy.ringSize}`);
+assert.ok(healthy.stripSize[0] > 200 && healthy.stripSize[1] > 0, `strip ${healthy.stripSize}`);
+assert.ok(healthy.barSize[0] > 150 && healthy.barSize[1] > 0, `bar ${healthy.barSize}`);
+assert.equal(healthy.ringPercent, '73%');
+assert.equal(healthy.heroMoney, '≈ $43.80 of $60');
+assert.equal(healthy.inputTokens, '73.44M');
+assert.equal(healthy.outputTokens, '6.45M');
+assert.equal(healthy.reasoningTokens, '9.49M');
+assert.match(healthy.tokenFoot, /cached/);
+assert.ok(healthy.peakStatus.length > 0);
+assert.ok(healthy.peakSchedule.length > 0);
+assert.ok(healthy.accessibleName.includes('Monthly allowance'));
+
+const limited = payload.limited;
+assert.equal(limited.panelLabel, 'Go limit');
+assert.equal(limited.ringPercent, '100%');
+assert.equal(limited.heroMoney, '≈ $60 of $60');
+assert.ok(limited.menuHeight < 740, `limited menu height ${limited.menuHeight}`);
+assert.ok(limited.ringSize[0] > 60, `limited ring ${limited.ringSize}`);
+
+const offline = payload.offline;
+assert.equal(offline.panelLabel, 'Go —');
+assert.equal(offline.dataVisible, false);
+assert.equal(offline.tokensVisible, false);
+assert.equal(offline.emptyVisible, true);
+assert.equal(offline.emptyTitle, 'OpenCode is not running');
+assert.ok(offline.emptyBody.length > 0);
+assert.ok(offline.peakStatus.length > 0);
+assert.ok(offline.menuHeight < 620, `offline menu height ${offline.menuHeight}`);
+
+console.log('UI test passed:');
+for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {
+    const shot = join(screenshotDir, `${scenario}.png`);
+    const shotInfo = existsSync(shot) ? ` shot=${shot}` : '';
+    console.log(
+        `  ${scenario}: panel=${JSON.stringify(data.panelLabel)} ` +
+            `menu=${data.menuWidth}x${data.menuHeight} ring=${JSON.stringify(data.ringSize)} ` +
+            `bar=${JSON.stringify(data.barSize)}${shotInfo}`,
+    );
+}

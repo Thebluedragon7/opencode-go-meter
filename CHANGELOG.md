@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-14
+
+### Added
+
+- GNOME Shell 51 panel indicator with monthly used, monthly remaining and least-remaining metrics.
+- Popup with monthly allowance ring, estimated dollar value, 5-hour and weekly windows, and reset countdowns.
+- DeepSeek peak/off-peak state, next transition, next-24-hours strip, and 2026–2027 Chinese public holiday support.
+- Local token breakdown with cache hit rate, scoped to this device.
+- CLI-only gateway that delegates authentication to `opencode api` and never reads credentials.
+- Preferences for panel metric, poll interval, allowance estimate, plan price, peak section, token section and OpenCode binary.
+- Unit tests, GJS gateway smoke test, nested-shell UI test, fixture-based dev states and package verification.
+
+### Changed
+
+- Relicensed the project under GPL-2.0-or-later.

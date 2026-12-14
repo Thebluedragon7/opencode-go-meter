@@ -1,0 +1,46 @@
+{
+    "name": "opencode-go-meter",
+    "version": "0.1.0",
+    "private": true,
+    "description": "GNOME Shell panel indicator for OpenCode Go usage, allowance value, tokens and DeepSeek peak hours.",
+    "license": "GPL-2.0-or-later",
+    "author": "Milan Gurung",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Thebluedragon7/opencode-go-meter.git"
+    },
+    "bugs": {
+        "url": "https://github.com/Thebluedragon7/opencode-go-meter/issues"
+    },
+    "type": "module",
+    "packageManager": "pnpm@12.29.0",
+    "engines": {
+        "node": ">=24.24.0 <25"
+    },
+    "scripts": {
+        "build": "node scripts/build-assets.mjs && tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.runtime.json && tsc -p tsconfig.test.json",
+        "lint": "oxlint --deny-warnings",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "test": "node --test tests/unit/*.test.ts",
+        "test:gjs": "node scripts/build-assets.mjs && tsc -p tsconfig.build.json && node scripts/run-gjs-tests.mjs",
+        "test:ui": "pnpm build && node scripts/run-ui-tests.mjs",
+        "test:live": "node tests/live/smoke.ts",
+        "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+        "pack:extension": "pnpm build && node scripts/pack.mjs && node scripts/verify-package.mjs",
+        "dev": "bash scripts/dev-shell.sh",
+        "mock": "node scripts/fake-opencode.mjs"
+    },
+    "devDependencies": {
+        "@girs/adw-1": "5.6.0",
+        "@girs/gjs": "5.6.0",
+        "@girs/gnome-shell": "51.0.1",
+        "@girs/gtk-4.0": "5.6.0",
+        "@types/node": "24.19.5",
+        "fflate": "0.8.4",
+        "oxlint": "1.98.0",
+        "prettier": "3.10.3",
+        "typescript": "7.0.2"
+    }
+}

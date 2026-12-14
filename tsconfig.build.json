@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.runtime.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "rootDir": "src",
+        "outDir": "dist/extension",
+        "declaration": false,
+        "sourceMap": false
+    },
+    "include": ["src/**/*.ts", "src/**/*.d.ts"]
+}

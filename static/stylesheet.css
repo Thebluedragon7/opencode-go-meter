@@ -1,0 +1,162 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+.ogm-panel-box {
+    spacing: 5px;
+}
+
+.ogm-panel-label {
+    min-width: 4.6em;
+    text-align: center;
+    font-feature-settings: 'tnum';
+}
+
+.ogm-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+}
+
+.ogm-dot-warning {
+    background-color: #e5a50a;
+}
+
+.ogm-dot-critical {
+    background-color: #e01b24;
+}
+
+.ogm-dot-peak {
+    background-color: #e5a50a;
+}
+
+.ogm-dot-offpeak {
+    background-color: #2ec27e;
+}
+
+.ogm-dot-holiday {
+    background-color: #3584e4;
+}
+
+.ogm-dot-unknown {
+    background-color: #9a9996;
+}
+
+.ogm-popup {
+    width: 360px;
+    padding: 12px 16px 8px 16px;
+}
+
+.ogm-action {
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.ogm-header-title {
+    font-size: 1.05em;
+    font-weight: 700;
+}
+
+.ogm-header-subtitle {
+    font-size: 0.78em;
+}
+
+.ogm-section-title {
+    font-size: 0.82em;
+    font-weight: 700;
+}
+
+.ogm-caption {
+    font-size: 0.78em;
+}
+
+.ogm-body {
+    font-size: 0.9em;
+}
+
+.ogm-status {
+    font-size: 0.76em;
+}
+
+.ogm-divider {
+    height: 1px;
+    background-color: rgba(128, 128, 128, 0.25);
+}
+
+.ogm-hero-number {
+    font-size: 1.55em;
+    font-weight: 700;
+    font-feature-settings: 'tnum';
+}
+
+.ogm-hero-unit {
+    font-size: 0.7em;
+}
+
+.ogm-hero-money {
+    font-size: 1em;
+    font-weight: 600;
+    font-feature-settings: 'tnum';
+}
+
+.ogm-window-percent {
+    font-size: 0.9em;
+    font-weight: 700;
+    font-feature-settings: 'tnum';
+}
+
+.ogm-ring-number {
+    font-size: 1.35em;
+    font-weight: 700;
+    font-feature-settings: 'tnum';
+}
+
+.ogm-ring-unit {
+    font-size: 0.64em;
+}
+
+.ogm-token-value {
+    font-size: 1.02em;
+    font-weight: 700;
+    font-feature-settings: 'tnum';
+}
+
+.ogm-token-label {
+    font-size: 0.74em;
+}
+
+.ogm-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: rgba(128, 128, 128, 0.16);
+}
+
+.ogm-chip-label {
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+.ogm-chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+}
+
+.ogm-empty-title {
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.ogm-empty-body {
+    font-size: 0.84em;
+}
+
+.ogm-empty-icon {
+    icon-size: 28px;
+}
+
+.ogm-bar {
+    height: 5px;
+}
+
+.ogm-strip {
+    height: 10px;
+}
