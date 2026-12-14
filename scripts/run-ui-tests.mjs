@@ -118,19 +118,22 @@ assert.ok(healthy.ringSize[0] > 60 && healthy.ringSize[1] > 60, `ring ${healthy.
 assert.ok(healthy.stripSize[0] > 200 && healthy.stripSize[1] > 0, `strip ${healthy.stripSize}`);
 assert.ok(healthy.barSize[0] > 150 && healthy.barSize[1] > 0, `bar ${healthy.barSize}`);
 assert.equal(healthy.ringPercent, '73%');
-assert.equal(healthy.heroMoney, '≈ $43.80 of $60');
+assert.equal(healthy.heroRemaining, '27% left');
+assert.match(healthy.heroReset, /^resets in /);
+assert.equal(healthy.detailVisible, false);
+assert.equal(healthy.estimateVisible, false);
 assert.equal(healthy.inputTokens, '73.44M');
 assert.equal(healthy.outputTokens, '6.45M');
 assert.equal(healthy.reasoningTokens, '9.49M');
 assert.match(healthy.tokenFoot, /cached/);
 assert.ok(healthy.peakStatus.length > 0);
-assert.ok(healthy.peakSchedule.length > 0);
 assert.ok(healthy.accessibleName.includes('Monthly allowance'));
 
 const limited = payload.limited;
 assert.equal(limited.panelLabel, 'Go limit');
 assert.equal(limited.ringPercent, '100%');
-assert.equal(limited.heroMoney, '≈ $60 of $60');
+assert.equal(limited.heroRemaining, '0% left');
+assert.equal(limited.estimateVisible, false);
 assert.ok(limited.menuHeight < 740, `limited menu height ${limited.menuHeight}`);
 assert.ok(limited.ringSize[0] > 60, `limited ring ${limited.ringSize}`);
 
@@ -156,6 +159,18 @@ for (const [key, expectedBox] of positionCases) {
     assert.equal(snapshot.panelLabel, 'Go 73%');
 }
 
+assert.equal(payload.detailReset.detailVisible, true);
+assert.match(payload.detailReset.detail, /^· \d+[dh]$/);
+assert.equal(payload.detailReset.panelLabel, 'Go 73%');
+assert.equal(payload.detailDeepseek.detailVisible, true);
+assert.match(payload.detailDeepseek.detail, /^· (peak|off-peak|holiday)/);
+assert.equal(payload.detailNone.detailVisible, false);
+
+assert.deepEqual(payload.estimate, {
+    visible: true,
+    text: '≈ $43.80 of $60',
+});
+
 console.log('UI test passed:');
 for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {
     const shot = join(screenshotDir, `${scenario}.png`);
@@ -169,4 +184,9 @@ for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {
 console.log(
     `  panel positions: default=${healthy.panelBox} right=${payload.positionRight.panelBox} ` +
         `center=${payload.positionCenter.panelBox} left=${payload.positionLeft.panelBox}`,
+);
+console.log(`  estimate: ${payload.estimate.visible ? payload.estimate.text : 'hidden'}`);
+console.log(
+    `  panel detail: reset=${JSON.stringify(payload.detailReset.detail)} ` +
+        `deepseek=${JSON.stringify(payload.detailDeepseek.detail)}`,
 );

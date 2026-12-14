@@ -149,7 +149,15 @@ export default class OpenCodeGoMeterUiTest extends Extension {
             this._setPositionAndSnapshot('right', 'positionRight', () => {
                 this._setPositionAndSnapshot('center', 'positionCenter', () => {
                     this._setPositionAndSnapshot('left', 'positionLeft', () => {
-                        this._write({ ok: true, ...this._results });
+                        this._setDetailAndSnapshot('reset', 'detailReset', () => {
+                            this._setDetailAndSnapshot('deepseek', 'detailDeepseek', () => {
+                                this._setDetailAndSnapshot('none', 'detailNone', () => {
+                                    this._setEstimateAndSnapshot(() => {
+                                        this._write({ ok: true, ...this._results });
+                                    });
+                                });
+                            });
+                        });
                     });
                 });
             });
@@ -168,6 +176,36 @@ export default class OpenCodeGoMeterUiTest extends Extension {
                 panelBox: this._panelBoxFor(indicator),
                 panelLabel: indicator._label.text,
             };
+            next();
+        });
+    }
+
+    _setDetailAndSnapshot(detail, resultKey, next) {
+        this._indicator._settings.set_string('panel-detail', detail);
+        this._schedule(250, () => {
+            const indicator = this._findIndicator();
+            if (!indicator) {
+                throw new Error(`Indicator was not found for panel detail ${detail}`);
+            }
+            this._indicator = indicator;
+            this._results[resultKey] = {
+                panelLabel: indicator._label.text,
+                detail: indicator._detailLabel.text,
+                detailVisible: indicator._detailLabel.visible,
+            };
+            next();
+        });
+    }
+
+    _setEstimateAndSnapshot(next) {
+        const settings = this._indicator._settings;
+        settings.set_boolean('show-estimate', true);
+        this._schedule(300, () => {
+            this._results.estimate = {
+                visible: this._indicator._content._heroMoney.visible,
+                text: this._indicator._content._heroMoney.text,
+            };
+            settings.set_boolean('show-estimate', false);
             next();
         });
     }
@@ -235,10 +273,13 @@ export default class OpenCodeGoMeterUiTest extends Extension {
             emptyBody: content._emptyBody.text,
             ringPercent: content._ringPercent.text,
             heroMoney: content._heroMoney.text,
+            estimateVisible: content._heroMoney.visible,
             heroRemaining: content._heroRemaining.text,
+            heroReset: content._heroReset.text,
+            detail: indicator._detailLabel.text,
+            detailVisible: indicator._detailLabel.visible,
             chip: content._chipLabel.text,
             peakStatus: content._peakStatus.text,
-            peakSchedule: content._peakSchedule.text,
             inputTokens: content._inputValue.text,
             outputTokens: content._outputValue.text,
             reasoningTokens: content._reasoningValue.text,
