@@ -10,7 +10,7 @@ The screenshots use fixture data and a demo workspace. See also [limited usage](
 
 ## Status
 
-Version 0.1.0, targeting GNOME Shell 51. The extension is not yet published on extensions.gnome.org.
+Version 0.2.0, targeting GNOME Shell 51. The extension is not yet published on extensions.gnome.org.
 
 ## Features
 

@@ -1,6 +1,6 @@
 {
     "name": "opencode-go-meter",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": true,
     "description": "GNOME Shell panel indicator for OpenCode Go usage, allowance value, tokens and DeepSeek peak hours.",
     "license": "GPL-2.0-or-later",
