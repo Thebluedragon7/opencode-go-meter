@@ -121,9 +121,9 @@ The repository uses TypeScript 7 and pnpm 12, both pinned by `mise.toml`. TypeSc
 
 ## Packaging notes
 
-`scripts/pack.mjs` builds the zip with `fflate` so the compiled GSettings schema and nested runtime directories are included reliably. `scripts/verify-package.mjs` rejects TypeScript sources, tests, scripts, source maps, forbidden imports and missing runtime files.
+`scripts/pack.mjs` builds the zip with `fflate` so the GSettings schema source and nested runtime directories are included reliably. `scripts/verify-package.mjs` rejects TypeScript sources, tests, scripts, source maps, forbidden imports, compiled schemas and missing runtime files.
 
-The extension package contains only runtime JavaScript, `metadata.json`, `stylesheet.css`, the schema, and `LICENSE`.
+The extension package contains only runtime JavaScript, `metadata.json`, `stylesheet.css`, the schema source, and `LICENSE`.
 
 ## Troubleshooting
 
