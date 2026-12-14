@@ -22,7 +22,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - DeepSeek peak/off-peak state, next transition, next-24-hours strip, and 2026–2027 Chinese public holiday support.
 - Local token breakdown with cache hit rate, scoped to this device.
 - CLI-only gateway that delegates authentication to `opencode api` and never reads credentials.
-- Preferences for panel metric, poll interval, allowance estimate, plan price, peak section, token section and OpenCode binary.
+- Preferences for panel position (left, center, right; default left), panel metric, poll interval, allowance estimate, plan price, peak section, token section and OpenCode binary.
 - Unit tests, GJS gateway smoke test, nested-shell UI test, fixture-based dev states and package verification.
 
 ### Changed

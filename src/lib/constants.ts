@@ -39,5 +39,6 @@ export const WINDOW_SHORT_LABELS = {
 } as const;
 
 export const PANEL_METRICS = ['monthly-used', 'monthly-left', 'least-left'] as const;
+export const PANEL_POSITIONS = ['left', 'center', 'right'] as const;
 
 export const DEFAULT_OPENCODE_BINARY = 'opencode';

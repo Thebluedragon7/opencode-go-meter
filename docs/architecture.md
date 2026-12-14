@@ -48,7 +48,7 @@ with `Gio.Subprocess`, no shell, fixed arguments, stdout/stderr pipes, an 8s/20s
 
 ## UI
 
-`PanelIndicator` builds the panel button, popup section and native actions. `PopupContent` owns the custom actor tree and updates labels/bars on state or clock changes. The drawing widgets use Cairo; the ring picks up the GNOME accent color.
+`PanelIndicator` builds the panel button, popup section and native actions. The extension places it in the left, center or right panel box from the `panel-position` setting; changing the setting recreates the indicator in the new box while keeping the usage service state. `PopupContent` owns the custom actor tree and updates labels/bars on state or clock changes. The drawing widgets use Cairo; the ring picks up the GNOME accent color.
 
 The popup is fixed at 360px of content and 374px total. Measured height with all sections is 466px at 1280×800; the offline state is 281px. Both fit a 768px screen with the top panel.
 

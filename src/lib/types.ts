@@ -2,6 +2,7 @@
 
 export type WindowKey = 'rolling' | 'weekly' | 'monthly';
 export type PanelMetric = 'monthly-used' | 'monthly-left' | 'least-left';
+export type PanelPosition = 'left' | 'center' | 'right';
 export type PeakKind = 'peak' | 'off-peak' | 'holiday';
 export type StatusLevel = 'ok' | 'warning' | 'critical' | 'limited' | 'unknown';
 

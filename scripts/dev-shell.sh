@@ -35,8 +35,10 @@ else
 fi
 
 export XDG_DATA_HOME="$data"
+export XDG_CONFIG_HOME="$data/config"
 export PATH="$shell_path"
 export OPENCODE_GO_METER_FAKE_STATE="$state"
+mkdir -p "$XDG_CONFIG_HOME"
 
 dbus-run-session -- bash -c '
 set -u

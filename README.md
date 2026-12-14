@@ -15,6 +15,7 @@ Version 0.1.0, targeting GNOME Shell 51. The extension is not yet published on e
 ## Features
 
 - **Panel usage**: monthly used or remaining, or the least remaining of the three windows.
+- **Panel position**: place the meter on the left, center or right of the top panel.
 - **All three Go windows**: 5-hour, weekly and monthly percentages with reset times.
 - **Estimated allowance value**: `≈ $43.80 of $60`, derived from the authoritative percentage.
 - **Local tokens**: input, output and reasoning tokens from this device, with cache hit rate.
@@ -77,6 +78,7 @@ DeepSeek prices peak hours at 01:00–04:00 and 06:00–10:00 UTC, Monday to Fri
 | Setting           | Default      | Purpose                                             |
 | ----------------- | ------------ | --------------------------------------------------- |
 | Panel metric      | Monthly used | Monthly used, monthly remaining, or least remaining |
+| Panel position    | Left         | Left, center, or right section of the top panel     |
 | Poll interval     | 300 s        | How often to read usage limits                      |
 | Monthly allowance | $60.00       | Used only for the dollar estimate                   |
 | Plan price        | $10.00/mo    | Shown in the popup header                           |
@@ -112,7 +114,7 @@ The repository uses TypeScript 7 and pnpm 12, both pinned by `mise.toml`. TypeSc
 
 ## Testing
 
-- **Unit tests**: peak boundaries, weekends and Chinese holidays, Kathmandu/UTC clock formatting, allowance math, token formatting, response parsing, CLI error classification, panel metrics and backoff.
+- **Unit tests**: peak boundaries, weekends and Chinese holidays, Kathmandu/UTC clock formatting, allowance math, token formatting, response parsing, CLI error classification, panel metrics, panel placement and backoff.
 - **GJS smoke test**: real `Gio.Subprocess` gateway against a fake `opencode` binary.
 - **UI test**: opens the real popup in a nested GNOME Shell and verifies the panel label, menu size, ring/bar/strip allocation, money, peak and token labels.
 - **Live smoke test**: `OPENCODE_GO_METER_LIVE=1 mise exec -- pnpm test:live` against the running local OpenCode service.

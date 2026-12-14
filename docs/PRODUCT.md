@@ -21,7 +21,7 @@ A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; 
 - Local only. No telemetry, analytics, clipboard access or credential storage.
 - Estimates are labeled `≈`; the percentage is authoritative.
 - Calm defaults: no notifications, no streaks, no gamification, no red until a limit is near.
-- The user chooses the panel metric and refresh interval.
+- The user chooses the panel position, panel metric and refresh interval.
 - The token section states its scope: this device, not the whole workspace.
 
 ## Success

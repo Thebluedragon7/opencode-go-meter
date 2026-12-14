@@ -7,14 +7,20 @@ import Gio from 'gi://Gio';
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import { CliGateway } from './lib/cli-gateway.ts';
-import { EXTENSION_VERSION, PANEL_METRICS } from './lib/constants.ts';
+import { EXTENSION_VERSION, PANEL_METRICS, PANEL_POSITIONS } from './lib/constants.ts';
 import { describeError, toAppError } from './lib/errors.ts';
 import { formatPercent } from './lib/format.ts';
 
 const PANEL_METRIC_LABELS = ['Monthly used', 'Monthly remaining', 'Least remaining'];
+const PANEL_POSITION_LABELS = ['Left', 'Center', 'Right'];
 
 function panelMetricIndex(value: string): number {
     const index = PANEL_METRICS.indexOf(value as (typeof PANEL_METRICS)[number]);
+    return index >= 0 ? index : 0;
+}
+
+function panelPositionIndex(value: string): number {
+    const index = PANEL_POSITIONS.indexOf(value as (typeof PANEL_POSITIONS)[number]);
     return index >= 0 ? index : 0;
 }
 
@@ -64,7 +70,8 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
     private _buildPanelGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
         const group = new Adw.PreferencesGroup({
             title: 'Panel',
-            description: 'Choose which usage value appears next to the OpenCode Go label.',
+            description:
+                'Choose where the meter appears and which usage value it shows next to the OpenCode Go label.',
         });
         page.add(group);
 
@@ -85,6 +92,24 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
             }
         });
         group.add(row);
+
+        const positionRow = new Adw.ComboRow({
+            title: 'Panel position',
+            subtitle: 'Where the meter sits in the top panel.',
+        });
+        const positionModel = new Gtk.StringList();
+        for (const label of PANEL_POSITION_LABELS) {
+            positionModel.append(label);
+        }
+        positionRow.model = positionModel;
+        positionRow.selected = panelPositionIndex(settings.get_string('panel-position'));
+        positionRow.connect('notify::selected', () => {
+            const value = PANEL_POSITIONS[positionRow.selected];
+            if (value) {
+                settings.set_string('panel-position', value);
+            }
+        });
+        group.add(positionRow);
     }
 
     private _buildRefreshGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
@@ -252,9 +277,7 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
                 application_name: 'OpenCode Go Meter',
                 version: EXTENSION_VERSION,
                 developer_name: 'Milan Gurung (thebluedragon7)',
-                developers: [
-                    'Milan Gurung (thebluedragon7) https://github.com/Thebluedragon7',
-                ],
+                developers: ['Milan Gurung (thebluedragon7) https://github.com/Thebluedragon7'],
                 designers: ['Milan Gurung (thebluedragon7)'],
                 comments:
                     'A calm panel meter for OpenCode Go usage, estimated allowance value, local token counts and DeepSeek peak hours.',

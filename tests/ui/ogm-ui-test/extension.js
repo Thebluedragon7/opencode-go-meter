@@ -146,8 +146,44 @@ export default class OpenCodeGoMeterUiTest extends Extension {
     _stepOffline() {
         this._results.offline = this._snapshot();
         this._withCapture('offline', () => {
-            this._write({ ok: true, ...this._results });
+            this._setPositionAndSnapshot('right', 'positionRight', () => {
+                this._setPositionAndSnapshot('center', 'positionCenter', () => {
+                    this._setPositionAndSnapshot('left', 'positionLeft', () => {
+                        this._write({ ok: true, ...this._results });
+                    });
+                });
+            });
         });
+    }
+
+    _setPositionAndSnapshot(position, resultKey, next) {
+        this._indicator._settings.set_string('panel-position', position);
+        this._schedule(400, () => {
+            const indicator = this._findIndicator();
+            if (!indicator) {
+                throw new Error(`Indicator was not re-added for panel position ${position}`);
+            }
+            this._indicator = indicator;
+            this._results[resultKey] = {
+                panelBox: this._panelBoxFor(indicator),
+                panelLabel: indicator._label.text,
+            };
+            next();
+        });
+    }
+
+    _panelBoxFor(indicator) {
+        const container = indicator.container;
+        if (Main.panel._leftBox.contains(container)) {
+            return 'left';
+        }
+        if (Main.panel._centerBox.contains(container)) {
+            return 'center';
+        }
+        if (Main.panel._rightBox.contains(container)) {
+            return 'right';
+        }
+        return 'missing';
     }
 
     _withCapture(name, next) {
@@ -183,6 +219,7 @@ export default class OpenCodeGoMeterUiTest extends Extension {
         const content = indicator._content;
         return {
             panelLabel: indicator._label.text,
+            panelBox: this._panelBoxFor(indicator),
             menuOpen: indicator.menu.isOpen,
             menuWidth: indicator.menu.actor.get_width(),
             menuHeight: indicator.menu.actor.get_height(),

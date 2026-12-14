@@ -25,6 +25,7 @@ rmSync(fakeBinDir, { recursive: true, force: true });
 rmSync(outputPath, { force: true });
 rmSync(screenshotDir, { recursive: true, force: true });
 mkdirSync(extensionsDir, { recursive: true });
+mkdirSync(join(workDir, 'config'), { recursive: true });
 mkdirSync(fakeBinDir, { recursive: true });
 mkdirSync(screenshotDir, { recursive: true });
 
@@ -45,10 +46,12 @@ symlinkSync(join(root, 'scripts', 'fake-opencode.mjs'), join(fakeBinDir, 'openco
 const shellScript = `
 set -u
 export XDG_DATA_HOME=${JSON.stringify(workDir)}
+export XDG_CONFIG_HOME=${JSON.stringify(join(workDir, 'config'))}
 export PATH=${JSON.stringify(fakeBinDir)}:"$PATH"
 export OPENCODE_GO_METER_FAKE_STATE=healthy
 export OGM_UI_TEST_OUTPUT=${JSON.stringify(outputPath)}
 export OGM_UI_SCREENSHOT_DIR=${JSON.stringify(screenshotDir)}
+gsettings set org.gnome.shell enabled-extensions ${JSON.stringify(`['${mainUuid}']`)}
 gnome-shell --headless --devkit --wayland --no-x11 --virtual-monitor 1280x800 >${JSON.stringify(logPath)} 2>&1 &
 pid=$!
 cleanup() {
@@ -57,12 +60,14 @@ cleanup() {
     wait "$pid" 2>/dev/null || true
 }
 trap cleanup EXIT
-for i in $(seq 1 40); do
-    gnome-extensions list >/dev/null 2>&1 && break
+for i in $(seq 1 80); do
+    grep -q 'GNOME Shell started at' ${JSON.stringify(logPath)} 2>/dev/null && break
     sleep 0.25
 done
-gnome-extensions enable ${mainUuid} >/dev/null 2>&1 || true
-sleep 1
+for i in $(seq 1 80); do
+    gnome-extensions info ${mainUuid} 2>/dev/null | grep -q 'State: ACTIVE' && break
+    sleep 0.25
+done
 gnome-extensions enable ${testUuid} >/dev/null 2>&1 || true
 for i in $(seq 1 80); do
     [ -s ${JSON.stringify(outputPath)} ] && exit 0
@@ -74,6 +79,13 @@ exit 1
 const result = spawnSync('dbus-run-session', ['--', 'bash', '-c', shellScript], {
     encoding: 'utf8',
     timeout: 35_000,
+    // Set the environment before dbus-run-session starts so activated services
+    // such as dconf also use the isolated config directory.
+    env: {
+        ...process.env,
+        XDG_DATA_HOME: workDir,
+        XDG_CONFIG_HOME: join(workDir, 'config'),
+    },
 });
 
 if (result.status !== 0 || !existsSync(outputPath)) {
@@ -93,6 +105,7 @@ if (!payload.ok) {
 
 const healthy = payload.healthy;
 assert.equal(healthy.panelLabel, 'Go 73%');
+assert.equal(healthy.panelBox, 'left');
 assert.equal(healthy.menuOpen, true);
 assert.ok(healthy.contentWidth >= 350, `content width ${healthy.contentWidth}`);
 assert.ok(healthy.contentHeight > 300, `content height ${healthy.contentHeight}`);
@@ -131,13 +144,29 @@ assert.ok(offline.emptyBody.length > 0);
 assert.ok(offline.peakStatus.length > 0);
 assert.ok(offline.menuHeight < 620, `offline menu height ${offline.menuHeight}`);
 
+const positionCases = [
+    ['positionRight', 'right'],
+    ['positionCenter', 'center'],
+    ['positionLeft', 'left'],
+];
+for (const [key, expectedBox] of positionCases) {
+    const snapshot = payload[key];
+    assert.ok(snapshot, `Missing ${key} snapshot`);
+    assert.equal(snapshot.panelBox, expectedBox);
+    assert.equal(snapshot.panelLabel, 'Go 73%');
+}
+
 console.log('UI test passed:');
 for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {
     const shot = join(screenshotDir, `${scenario}.png`);
     const shotInfo = existsSync(shot) ? ` shot=${shot}` : '';
     console.log(
-        `  ${scenario}: panel=${JSON.stringify(data.panelLabel)} ` +
+        `  ${scenario}: panel=${JSON.stringify(data.panelLabel)} box=${data.panelBox} ` +
             `menu=${data.menuWidth}x${data.menuHeight} ring=${JSON.stringify(data.ringSize)} ` +
             `bar=${JSON.stringify(data.barSize)}${shotInfo}`,
     );
 }
+console.log(
+    `  panel positions: default=${healthy.panelBox} right=${payload.positionRight.panelBox} ` +
+        `center=${payload.positionCenter.panelBox} left=${payload.positionLeft.panelBox}`,
+);
