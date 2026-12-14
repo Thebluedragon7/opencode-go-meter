@@ -10,7 +10,6 @@ import { fillRoundedRect, roundedRect, withAlpha } from './cairo.ts';
 import { TRACK_COLOR, getAccentColor, PEAK_COLOR } from './palette.ts';
 
 const STRIP_HEIGHT = 10;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class PeakStrip extends St.DrawingArea {
     static {
@@ -20,6 +19,7 @@ export class PeakStrip extends St.DrawingArea {
     private _segments: PeakSegment[] = [];
     private _startMs = 0;
     private _endMs = 0;
+    private _nowMs = 0;
 
     constructor() {
         super({ style_class: 'ogm-strip', x_expand: true });
@@ -29,10 +29,11 @@ export class PeakStrip extends St.DrawingArea {
         this.connect('repaint', () => this._draw());
     }
 
-    setSegments(segments: PeakSegment[], startMs: number): void {
-        this._segments = segments;
+    setTimeline(startMs: number, endMs: number, segments: PeakSegment[], nowMs: number): void {
         this._startMs = startMs;
-        this._endMs = startMs + DAY_MS;
+        this._endMs = endMs;
+        this._segments = segments;
+        this._nowMs = nowMs;
         this.queue_repaint();
     }
 
@@ -66,8 +67,20 @@ export class PeakStrip extends St.DrawingArea {
 
         context.restore();
 
-        const nowColor = getAccentColor();
-        fillRoundedRect(context, 0, 0, 2, height, 1, withAlpha(nowColor, 0.95));
+        if (this._nowMs >= this._startMs && this._nowMs <= this._endMs) {
+            const nowX = ((this._nowMs - this._startMs) / duration) * width;
+            const nowColor = getAccentColor();
+            fillRoundedRect(
+                context,
+                Math.max(0, Math.min(width - 3, nowX - 1.5)),
+                0,
+                3,
+                height,
+                1.5,
+                withAlpha(nowColor, 0.95),
+            );
+        }
+
         context.$dispose();
     }
 }

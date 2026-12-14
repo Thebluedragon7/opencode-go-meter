@@ -10,7 +10,6 @@ import {
     formatClock,
     formatNextTransition,
     formatPercent,
-    formatPlanPrice,
     formatResetRelative,
     formatTokens,
     formatUpdatedRelative,
@@ -19,10 +18,11 @@ import {
 import { describeError } from '../lib/errors.ts';
 import {
     getHolidayCoverageLabel,
+    getLocalDayPeakSegments,
+    getLocalDayRange,
     getNextOffPeakStart,
     getNextPeakStart,
     getPeakState,
-    getUpcomingPeakSegments,
 } from '../lib/peak-hours.ts';
 import type { PeakState, ServiceState, StatusLevel, UsageWindow } from '../lib/types.ts';
 import { MeterBar } from './meter-bar.ts';
@@ -120,8 +120,9 @@ export class PopupContent {
     private _dataBox!: St.BoxLayout;
     private _ring!: MeterRing;
     private _ringPercent!: St.Label;
-    private _heroMoney!: St.Label;
     private _heroRemaining!: St.Label;
+    private _heroReset!: St.Label;
+    private _heroMoney!: St.Label;
     private _rollingRow!: WindowRow;
     private _weeklyRow!: WindowRow;
 
@@ -133,7 +134,6 @@ export class PopupContent {
     private _peakBox!: St.BoxLayout;
     private _peakStatus!: St.Label;
     private _peakStrip!: PeakStrip;
-    private _peakSchedule!: St.Label;
 
     private _dividerBeforeTokens!: St.Widget;
     private _tokensBox!: St.BoxLayout;
@@ -146,7 +146,7 @@ export class PopupContent {
 
     constructor(settings: Gio.Settings) {
         this._settings = settings;
-        this.widget = vertical(8);
+        this.widget = vertical(12);
         this.widget.style_class = 'ogm-popup';
         this.widget.set_width(POPUP_WIDTH);
 
@@ -174,14 +174,14 @@ export class PopupContent {
         const now = new Date(nowMs);
         const showPeak = this._settings.get_boolean('show-peak');
         const showTokens = this._settings.get_boolean('show-tokens');
+        const showEstimate = this._settings.get_boolean('show-estimate');
         const hasLimits = state.limits !== null;
-        const planPrice = formatPlanPrice(this._settings.get_int('plan-price-cents'));
 
         if (state.limits) {
-            const name = state.limits.workspace.name || 'Connected';
-            this._headerSubtitle.text = planPrice
-                ? `${truncateText(name, 26)} · ${planPrice}`
-                : truncateText(name, 26);
+            this._headerSubtitle.text = truncateText(
+                state.limits.workspace.name || 'Connected',
+                32,
+            );
         } else if (state.limitsError) {
             this._headerSubtitle.text = 'Not connected';
         } else {
@@ -199,9 +199,10 @@ export class PopupContent {
         }
 
         if (state.limits) {
-            this._renderLimits(state, nowMs);
+            this._renderLimits(state, nowMs, showEstimate);
         } else {
             this._renderEmpty(state);
+            this._statusLabel.text = '';
             this._statusLabel.visible = false;
         }
 
@@ -226,9 +227,9 @@ export class PopupContent {
         titleBox.add_child(title);
         titleBox.add_child(this._headerSubtitle);
 
-        this._chip = horizontal(5);
+        this._chip = horizontal(6);
         this._chip.style_class = 'ogm-chip';
-        this._chip.y_align = Clutter.ActorAlign.START;
+        this._chip.y_align = Clutter.ActorAlign.CENTER;
         this._chipDot = new St.Widget({ style_class: 'ogm-chip-dot ogm-dot-offpeak' });
         this._chipDot.y_align = Clutter.ActorAlign.CENTER;
         this._chipLabel = label('Off-peak', 'ogm-chip-label');
@@ -242,7 +243,7 @@ export class PopupContent {
     }
 
     private _buildData(): void {
-        this._dataBox = vertical(10);
+        this._dataBox = vertical(12);
         this._dataBox.set_width(CONTENT_WIDTH);
         this._dataBox.x_expand = true;
 
@@ -267,24 +268,32 @@ export class PopupContent {
         ringCenter.add_child(ringUnit);
         ringOverlay.add_child(ringCenter);
 
-        const heroText = vertical(3);
+        const heroText = vertical(4);
         heroText.x_expand = true;
         const captionText = caption('Monthly allowance');
-        this._heroMoney = label('', 'ogm-hero-money');
+        this._heroRemaining = label('—', 'ogm-hero-remaining');
+        this._heroReset = caption();
+        this._heroMoney = label('', 'ogm-hero-estimate');
         this._heroMoney.clutter_text.line_wrap = true;
-        this._heroRemaining = caption();
+        this._heroMoney.opacity = MUTED_OPACITY;
         heroText.add_child(captionText);
-        heroText.add_child(this._heroMoney);
         heroText.add_child(this._heroRemaining);
+        heroText.add_child(this._heroReset);
+        heroText.add_child(this._heroMoney);
 
         hero.add_child(ringOverlay);
         hero.add_child(heroText);
         this._dataBox.add_child(hero);
 
-        this._rollingRow = this._createWindowRow('5-hour window');
-        this._weeklyRow = this._createWindowRow('Weekly window');
-        this._dataBox.add_child(this._rollingRow.box);
-        this._dataBox.add_child(this._weeklyRow.box);
+        const windows = vertical(8);
+        windows.set_width(CONTENT_WIDTH);
+        windows.x_expand = true;
+        this._rollingRow = this._createWindowRow('5-hour');
+        this._weeklyRow = this._createWindowRow('Week');
+        windows.add_child(this._rollingRow.box);
+        windows.add_child(this._weeklyRow.box);
+        this._dataBox.add_child(windows);
+
         this.widget.add_child(this._dataBox);
     }
 
@@ -331,13 +340,13 @@ export class PopupContent {
     }
 
     private _buildPeak(): void {
-        this._peakBox = vertical(6);
+        this._peakBox = vertical(8);
         this._peakBox.set_width(CONTENT_WIDTH);
         this._peakBox.x_expand = true;
         const titleRow = horizontal(8);
         titleRow.set_width(CONTENT_WIDTH);
         titleRow.x_expand = true;
-        const title = label('DeepSeek API hours', 'ogm-section-title');
+        const title = label('DeepSeek hours', 'ogm-section-title');
         title.x_expand = true;
         const cheaper = caption('off-peak 50% cheaper');
         cheaper.x_align = Clutter.ActorAlign.END;
@@ -348,22 +357,40 @@ export class PopupContent {
         this._peakStatus.clutter_text.line_wrap = true;
         this._peakStrip = new PeakStrip();
         this._peakStrip.set_width(CONTENT_WIDTH);
-        this._peakSchedule = caption();
+
+        const ticks = horizontal(0);
+        ticks.set_width(CONTENT_WIDTH);
+        ticks.x_expand = true;
+        const tickLabels = ['00', '06', '12', '18', '24'];
+        for (let index = 0; index < tickLabels.length; index++) {
+            const tick = label(tickLabels[index] ?? '', 'ogm-timeline-tick');
+            tick.x_expand = true;
+            tick.opacity = MUTED_OPACITY;
+            if (index === 0) {
+                tick.x_align = Clutter.ActorAlign.START;
+            } else if (index === tickLabels.length - 1) {
+                tick.x_align = Clutter.ActorAlign.END;
+            } else {
+                tick.x_align = Clutter.ActorAlign.CENTER;
+            }
+            ticks.add_child(tick);
+        }
+
         this._peakBox.add_child(titleRow);
         this._peakBox.add_child(this._peakStatus);
         this._peakBox.add_child(this._peakStrip);
-        this._peakBox.add_child(this._peakSchedule);
+        this._peakBox.add_child(ticks);
         this.widget.add_child(this._peakBox);
     }
 
     private _buildTokens(): void {
-        this._tokensBox = vertical(6);
+        this._tokensBox = vertical(8);
         this._tokensBox.set_width(CONTENT_WIDTH);
         this._tokensBox.x_expand = true;
         const titleRow = horizontal(8);
         titleRow.set_width(CONTENT_WIDTH);
         titleRow.x_expand = true;
-        const title = label('Go tokens', 'ogm-section-title');
+        const title = label('Local tokens', 'ogm-section-title');
         title.x_expand = true;
         const scope = caption('this device');
         scope.x_align = Clutter.ActorAlign.END;
@@ -406,50 +433,42 @@ export class PopupContent {
             peak.kind === 'peak' ? 'Peak' : peak.kind === 'holiday' ? 'Holiday' : 'Off-peak';
         this._chipDot.style_class = `ogm-chip-dot ${peakDotClass(peak)}`;
 
+        const day = getLocalDayRange(now);
+        const segments = getLocalDayPeakSegments(now);
+        this._peakStrip.setTimeline(day.startMs, day.endMs, segments, nowMs);
+
         if (peak.kind === 'peak') {
             const next = getNextOffPeakStart(now);
             this._peakStatus.text = next
-                ? `Peak now · off-peak ${formatNextTransition(next.getTime(), nowMs)} (${formatClock(next.getTime())})`
+                ? `Peak · off-peak ${formatNextTransition(next.getTime(), nowMs)} (${formatClock(next.getTime())})`
                 : 'Peak now';
+        } else if (peak.kind === 'holiday') {
+            this._peakStatus.text = `${peak.holidayName ?? 'Chinese holiday'} · off-peak all day`;
         } else {
             const next = getNextPeakStart(now);
-            const prefix =
-                peak.kind === 'holiday'
-                    ? `Holiday · ${peak.holidayName ?? 'Chinese holiday'}`
-                    : 'Off-peak now';
             this._peakStatus.text = next
-                ? `${prefix} · peak ${formatNextTransition(next.getTime(), nowMs)} (${formatClock(next.getTime())})`
-                : `${prefix} · no peak in the next 8 days`;
+                ? `Next peak ${formatNextTransition(next.getTime(), nowMs)} (${formatClock(next.getTime())})`
+                : 'No peak in the next 8 days';
         }
-
-        const segments = getUpcomingPeakSegments(now, 24);
-        const startMs = Math.floor(nowMs / 60_000) * 60_000;
-        this._peakStrip.setSegments(segments, startMs);
 
         const ranges = segments.map(
             (segment) => `${formatClock(segment.startMs)}–${formatClock(segment.endMs)}`,
         );
-        let schedule: string;
-        if (peak.kind === 'holiday') {
-            schedule = `Chinese holiday · ${peak.holidayName ?? 'off-peak'} · all day`;
-        } else if (ranges.length > 0) {
-            schedule = `Next 24h peak: ${ranges.join(', ')}`;
-        } else {
-            schedule = 'No peak in the next 24 hours';
-        }
-
-        if (!peak.holidayDataAvailable) {
-            schedule += ` · holiday data through ${getHolidayCoverageLabel()}`;
-        }
-
-        this._peakSchedule.text = schedule;
+        const schedule = ranges.length > 0 ? `Peak today: ${ranges.join(', ')}` : 'No peak today';
+        const coverage = peak.holidayDataAvailable
+            ? ''
+            : ` · holiday data through ${getHolidayCoverageLabel()}`;
         this._peakStrip.accessible_name =
             peak.kind === 'peak'
-                ? `Peak now. ${schedule}`
-                : `${peak.kind === 'holiday' ? 'Chinese holiday. ' : 'Off-peak now. '}${schedule}`;
+                ? `Peak now. ${schedule}${coverage}`
+                : `${peak.kind === 'holiday' ? 'Chinese holiday. ' : 'Off-peak now. '}${schedule}${coverage}`;
     }
 
-    private _renderLimits(state: Readonly<ServiceState>, nowMs: number): void {
+    private _renderLimits(
+        state: Readonly<ServiceState>,
+        nowMs: number,
+        showEstimate: boolean,
+    ): void {
         const snapshot = state.limits;
         if (!snapshot) {
             return;
@@ -469,15 +488,17 @@ export class PopupContent {
         this._ring.accessible_name = `Monthly allowance: ${formatPercent(monthly.percent)} used`;
         this._ringPercent.text = formatPercent(monthly.percent);
 
+        const remaining = Math.max(0, 100 - monthly.percent);
+        this._heroRemaining.text = `${formatPercent(remaining)} left`;
+        this._heroReset.text = formatResetRelative(monthly.resetsAt.getTime(), nowMs).replace(
+            /^Resets/,
+            'resets',
+        );
+
         const allowance = this._settings.get_int('monthly-allowance-cents');
         const money = formatAllowanceEstimate(monthly.percent, allowance);
         this._heroMoney.text = money;
-        this._heroMoney.visible = money.length > 0;
-
-        const remaining = Math.max(0, 100 - monthly.percent);
-        this._heroRemaining.text =
-            `${formatPercent(remaining)} left · ` +
-            formatResetRelative(monthly.resetsAt.getTime(), nowMs).replace(/^Resets/, 'resets');
+        this._heroMoney.visible = showEstimate && money.length > 0;
 
         this._renderWindow(this._rollingRow, snapshot.rolling, nowMs);
         this._renderWindow(this._weeklyRow, snapshot.weekly, nowMs);
@@ -488,11 +509,8 @@ export class PopupContent {
                 formatUpdatedRelative(state.lastLimitsAt, nowMs);
             this._statusLabel.visible = true;
         } else {
-            this._statusLabel.text = `Local data · ${formatUpdatedRelative(
-                state.lastLimitsAt,
-                nowMs,
-            ).replace(/^Updated /, 'updated ')}`;
-            this._statusLabel.visible = true;
+            this._statusLabel.text = '';
+            this._statusLabel.visible = false;
         }
     }
 

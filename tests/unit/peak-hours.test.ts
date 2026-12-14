@@ -5,6 +5,8 @@ import test from 'node:test';
 
 import {
     getNextOffPeakStart,
+    getLocalDayPeakSegments,
+    getLocalDayRange,
     getNextPeakStart,
     getNextPeakWindow,
     getPeakState,
@@ -89,6 +91,22 @@ test('returns upcoming peak segments and windows', () => {
     const window = getNextPeakWindow(at('2026-12-14T00:30:00Z'));
     assert.equal(window?.startMs, Date.parse('2026-12-14T01:00:00Z'));
     assert.equal(window?.endMs, Date.parse('2026-12-14T04:00:00Z'));
+});
+
+test('builds a local-day timeline containing now', () => {
+    const now = new Date(2026, 11, 14, 15, 30, 0);
+    const { startMs, endMs } = getLocalDayRange(now);
+    assert.equal(new Date(startMs).getHours(), 0);
+    assert.equal(new Date(startMs).getMinutes(), 0);
+    assert.ok(startMs <= now.getTime() && now.getTime() < endMs);
+    assert.equal(new Date(endMs).getHours(), 0);
+
+    const segments = getLocalDayPeakSegments(now);
+    for (const segment of segments) {
+        assert.ok(segment.startMs >= startMs);
+        assert.ok(segment.endMs <= endMs);
+        assert.ok(segment.startMs < segment.endMs);
+    }
 });
 
 test('reports holiday calendar coverage', () => {

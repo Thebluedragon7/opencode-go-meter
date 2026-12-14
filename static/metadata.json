@@ -1,7 +1,7 @@
 {
     "uuid": "opencode-go-meter@thebluedragon7.github.io",
     "name": "OpenCode Go Meter",
-    "description": "See your OpenCode Go usage, estimated allowance value, token usage and DeepSeek peak hours from the top panel.\n\nOpenCode Go Meter reads usage through the local OpenCode CLI. It does not store credentials, make remote requests, or collect telemetry.\n\n* Monthly, weekly and 5-hour usage with reset times\n* Estimated allowance value and token breakdown\n* DeepSeek peak and off-peak hours with Chinese holiday support\n* Zero configuration for existing OpenCode Go users",
+    "description": "See your OpenCode Go usage, token usage and DeepSeek peak hours from the top panel.\n\nOpenCode Go Meter reads usage through the local OpenCode CLI. It does not store credentials, make remote requests, or collect telemetry.\n\n* Monthly, weekly and 5-hour usage with reset times\n* Optional panel detail, warning dot and allowance estimate\n* Local token breakdown\n* Local-day DeepSeek timeline with Chinese holiday support\n* Zero configuration for existing OpenCode Go users",
     "shell-version": ["51"],
     "version-name": "0.1.0",
     "settings-schema": "org.gnome.shell.extensions.opencode-go-meter",

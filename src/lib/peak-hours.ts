@@ -125,13 +125,21 @@ export function getNextPeakWindow(date: Date, horizonDays = 8): PeakSegment | nu
 }
 
 /**
- * Returns peak segments for the next `hours` hours, sampled at one-minute
+ * Returns the local calendar day containing `date`. The end is the next local
+ * midnight, so 23/25-hour DST days are handled by the platform calendar.
+ */
+export function getLocalDayRange(date: Date): { startMs: number; endMs: number } {
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+    const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 0, 0, 0, 0);
+    return { startMs: start.getTime(), endMs: end.getTime() };
+}
+
+/**
+ * Returns peak segments inside an absolute range, sampled at one-minute
  * resolution. Sampling avoids timezone arithmetic and stays correct across
  * DST changes and holidays.
  */
-export function getUpcomingPeakSegments(date: Date, hours = 24): PeakSegment[] {
-    const startMs = Math.floor(date.getTime() / MINUTE_MS) * MINUTE_MS;
-    const endMs = startMs + hours * 60 * MINUTE_MS;
+export function getPeakSegmentsInRange(startMs: number, endMs: number): PeakSegment[] {
     const segments: PeakSegment[] = [];
     let segmentStart: number | null = null;
 
@@ -150,6 +158,19 @@ export function getUpcomingPeakSegments(date: Date, hours = 24): PeakSegment[] {
     }
 
     return segments;
+}
+
+export function getLocalDayPeakSegments(date: Date): PeakSegment[] {
+    const { startMs, endMs } = getLocalDayRange(date);
+    return getPeakSegmentsInRange(startMs, endMs);
+}
+
+/**
+ * Returns peak segments for the next `hours` hours.
+ */
+export function getUpcomingPeakSegments(date: Date, hours = 24): PeakSegment[] {
+    const startMs = Math.floor(date.getTime() / MINUTE_MS) * MINUTE_MS;
+    return getPeakSegmentsInRange(startMs, startMs + hours * 60 * MINUTE_MS);
 }
 
 export function getHolidayCoverageLabel(): string {
