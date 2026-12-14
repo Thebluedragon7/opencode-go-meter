@@ -39,7 +39,7 @@ with `Gio.Subprocess`, no shell, fixed arguments, stdout/stderr pipes, an 8s/20s
 - Limits: 300s default (60–600s setting), plus a refresh when the popup opens if older than 30s.
 - Failures: 30s, 60s, 120s, 240s, 300s backoff, capped by the poll interval.
 - Limited window: a one-shot timer refreshes just after the earliest reset.
-- Monthly stats: on popup open, cached for 5 minutes, never polled in the background. The 3s query cannot block the panel or the money section.
+- Monthly stats: on popup open, cached for 5 minutes, never polled in the background. The 3s query cannot block the panel or the optional estimate.
 - State is in memory only. There is no disk cache.
 
 ## State and errors
@@ -48,9 +48,9 @@ with `Gio.Subprocess`, no shell, fixed arguments, stdout/stderr pipes, an 8s/20s
 
 ## UI
 
-`PanelIndicator` builds the panel button, popup section and native actions. The extension places it in the left, center or right panel box from the `panel-position` setting; changing the setting recreates the indicator in the new box while keeping the usage service state. `PopupContent` owns the custom actor tree and updates labels/bars on state or clock changes. The drawing widgets use Cairo; the ring picks up the GNOME accent color.
+`PanelIndicator` builds the panel button, popup section and native actions. The extension places it in the left, center or right panel box from the `panel-position` setting; changing the setting recreates the indicator in the new box while keeping the usage service state. The label composes a `panel-metric` value with an optional `panel-detail` reset countdown or DeepSeek transition; a minute timer keeps the detail current. `PopupContent` owns the custom actor tree and updates labels/bars on state or clock changes. The drawing widgets use Cairo; the ring and timeline now marker pick up the GNOME accent color.
 
-The popup is fixed at 360px of content and 374px total. Measured height with all sections is 466px at 1280×800; the offline state is 281px. Both fit a 768px screen with the top panel.
+The popup is fixed at 360px of content and 374px total. Measured height with all sections is 454px at 1280×800; the offline state is 283px. Both fit a 768px screen with the top panel.
 
 ## Build
 
@@ -61,8 +61,8 @@ The popup is fixed at 360px of content and 374px total. Measured height with all
 
 ## Testing
 
-1. Unit tests on Node 24's native TypeScript support: peak boundaries, holidays, time zones, money, tokens, parsers, CLI classification, panel metrics, backoff.
+1. Unit tests on Node 24's native TypeScript support: peak boundaries, holidays, local-day timeline ranges, time zones, estimates, tokens, parsers, CLI classification, panel metrics and details, backoff.
 2. GJS smoke test: the real gateway class against a fake `opencode` binary.
-3. UI test: a dev-only test extension opens the real popup in a nested headless shell and asserts labels and allocation sizes.
+3. UI test: a dev-only test extension opens the real popup in a nested headless shell and asserts labels, panel position/detail, optional estimate and allocation sizes.
 4. Live smoke test: the actual local CLI, gated by an environment variable.
 5. Manual: light/dark, 1×/2×, long workspace names, limited/offline/no-plan states, enable/disable cycles.

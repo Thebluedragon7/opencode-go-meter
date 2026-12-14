@@ -8,10 +8,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Local Lefthook hooks for Conventional Commits, staged Biome checks and pre-push validation.
 - Changelog preview task backed by changelogen.
+- Panel label customization for monthly, 5-hour, weekly and least-remaining metrics, with optional reset or DeepSeek transition detail.
+- Optional warning dot, panel detail and dollar-estimate settings.
+- Local-day DeepSeek timeline with a moving now marker and local-time ticks.
 
 ### Changed
 
 - Replaced Prettier and oxlint with Biome 2.6.
+- Simplified the popup hierarchy: optional estimates, no plan price in the header, no repeated peak schedule text, and a fixed-height status chip.
+- Moved the plan price from the popup header to About.
+
+### Fixed
+
+- Preference spinners now initialize from their saved values instead of showing 0.
 
 ## [0.1.0] - 2026-12-14
 

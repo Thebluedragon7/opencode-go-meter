@@ -12,7 +12,7 @@ A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; 
 
 - GNOME Shell 51 only. St and Clutter in the shell; GTK 4 and libadwaita in preferences.
 - OpenCode's local usage endpoints are experimental; the extension must degrade gracefully.
-- Monthly token stats take about three seconds; the UI must render money immediately and load tokens asynchronously.
+- Monthly token stats take about three seconds; the UI must render usage immediately and load tokens asynchronously.
 - GNOME Shell extensions are reviewed; the package must be readable JavaScript, must not bundle binaries, and must not collect telemetry.
 - The extension does not store credentials and makes no remote requests.
 
@@ -21,7 +21,8 @@ A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; 
 - Local only. No telemetry, analytics, clipboard access or credential storage.
 - Estimates are labeled `≈`; the percentage is authoritative.
 - Calm defaults: no notifications, no streaks, no gamification, no red until a limit is near.
-- The user chooses the panel position, panel metric and refresh interval.
+- The user chooses the panel position, metric, optional detail and refresh interval.
+- Dollar estimates are opt-in and secondary; the percentage is always the primary truth.
 - The token section states its scope: this device, not the whole workspace.
 
 ## Success
