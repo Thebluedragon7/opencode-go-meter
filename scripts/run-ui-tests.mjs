@@ -114,7 +114,7 @@ assert.ok(
     healthy.menuHeight > 300 && healthy.menuHeight < 740,
     `menu height ${healthy.menuHeight}`,
 );
-assert.deepEqual(healthy.gaugeSize, [328, 10]);
+assert.deepEqual(healthy.gaugeSize, [356, 12]);
 assert.match(healthy.gaugeAccessible, /Warning threshold 75%, critical 90%/);
 assert.ok(healthy.stripSize[0] > 200 && healthy.stripSize[1] > 0, `strip ${healthy.stripSize}`);
 assert.ok(healthy.barSize[0] > 300 && healthy.barSize[1] > 0, `bar ${healthy.barSize}`);
@@ -137,7 +137,7 @@ assert.equal(limited.heroUsed, '100% used');
 assert.equal(limited.heroRemaining, '0% left');
 assert.equal(limited.estimateVisible, false);
 assert.ok(limited.menuHeight < 740, `limited menu height ${limited.menuHeight}`);
-assert.deepEqual(limited.gaugeSize, [328, 10]);
+assert.deepEqual(limited.gaugeSize, [356, 12]);
 
 const offline = payload.offline;
 assert.equal(offline.panelLabel, 'Go —');

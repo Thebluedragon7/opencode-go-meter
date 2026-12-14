@@ -7,9 +7,9 @@ import St from 'gi://St';
 import type { PeakSegment } from '../lib/types.ts';
 import type { CairoContext } from './cairo.ts';
 import { fillRoundedRect, roundedRect, withAlpha } from './cairo.ts';
-import { TRACK_COLOR, getAccentColor, PEAK_COLOR } from './palette.ts';
+import { OFFPEAK_COLOR, getAccentColor, PEAK_COLOR } from './palette.ts';
 
-const STRIP_HEIGHT = 10;
+const STRIP_HEIGHT = 12;
 
 export class PeakStrip extends St.DrawingArea {
     static {
@@ -47,7 +47,7 @@ export class PeakStrip extends St.DrawingArea {
         const radius = height / 2;
         const duration = this._endMs - this._startMs;
 
-        fillRoundedRect(context, 0, 0, width, height, radius, TRACK_COLOR);
+        fillRoundedRect(context, 0, 0, width, height, radius, OFFPEAK_COLOR);
 
         context.save();
         roundedRect(context, 0, 0, width, height, radius);

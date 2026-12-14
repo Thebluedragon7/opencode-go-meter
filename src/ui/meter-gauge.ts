@@ -10,9 +10,9 @@ import type { CairoContext } from './cairo.ts';
 import { fillRoundedRect, rgba } from './cairo.ts';
 import { TRACK_COLOR, getStatusColor } from './palette.ts';
 
-const GAUGE_HEIGHT = 10;
-const TRACK_HEIGHT = 8;
-const TRACK_OFFSET = 1;
+const GAUGE_HEIGHT = 12;
+const TRACK_HEIGHT = 9;
+const TRACK_OFFSET = 1.5;
 const THRESHOLDS = [75, 90] as const;
 const NOTCH_COLOR = rgba(0.5, 0.5, 0.5, 0.9);
 

@@ -38,7 +38,7 @@ interface WindowRow {
 }
 
 const MUTED_OPACITY = 168;
-const POPUP_WIDTH = 360;
+const POPUP_WIDTH = 400;
 
 function horizontal(spacing = 0): St.BoxLayout {
     const box = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL });
@@ -137,7 +137,7 @@ export class PopupContent {
 
     constructor(settings: Gio.Settings) {
         this._settings = settings;
-        this.widget = vertical(16);
+        this.widget = vertical(24);
         this.widget.style_class = 'ogm-popup';
         this.widget.set_width(POPUP_WIDTH);
 
@@ -196,9 +196,9 @@ export class PopupContent {
     }
 
     private _buildHeader(): void {
-        const header = horizontal(12);
+        const header = horizontal(14);
         header.x_expand = true;
-        const titleBox = vertical(1);
+        const titleBox = vertical(2);
         titleBox.x_expand = true;
 
         const title = label('OpenCode Go', 'ogm-header-title');
@@ -207,7 +207,7 @@ export class PopupContent {
         titleBox.add_child(title);
         titleBox.add_child(this._headerSubtitle);
 
-        this._chip = horizontal(6);
+        this._chip = horizontal(9);
         this._chip.style_class = 'ogm-chip';
         this._chip.y_align = Clutter.ActorAlign.CENTER;
         this._chipDot = new St.Widget({ style_class: 'ogm-chip-dot ogm-dot-offpeak' });
@@ -223,10 +223,10 @@ export class PopupContent {
     }
 
     private _buildData(): void {
-        this._dataBox = vertical(16);
+        this._dataBox = vertical(28);
         this._dataBox.x_expand = true;
 
-        const hero = vertical(6);
+        const hero = vertical(12);
         hero.x_expand = true;
 
         const heroTop = horizontal(8);
@@ -260,7 +260,7 @@ export class PopupContent {
         hero.add_child(this._heroMoney);
         this._dataBox.add_child(hero);
 
-        const windows = vertical(10);
+        const windows = vertical(18);
         windows.x_expand = true;
         this._rollingRow = this._createWindowRow('5-hour');
         this._weeklyRow = this._createWindowRow('Week');
@@ -272,7 +272,7 @@ export class PopupContent {
     }
 
     private _createWindowRow(name: string): WindowRow {
-        const box = vertical(4);
+        const box = vertical(6);
         box.x_expand = true;
         const top = horizontal(8);
         top.x_expand = true;
@@ -308,7 +308,7 @@ export class PopupContent {
     }
 
     private _buildPeak(): void {
-        this._peakBox = vertical(10);
+        this._peakBox = vertical(16);
         this._peakBox.x_expand = true;
         const titleRow = horizontal(8);
         titleRow.x_expand = true;
@@ -349,7 +349,7 @@ export class PopupContent {
     }
 
     private _buildTokens(): void {
-        this._tokensBox = vertical(10);
+        this._tokensBox = vertical(16);
         this._tokensBox.x_expand = true;
         const titleRow = horizontal(8);
         titleRow.x_expand = true;

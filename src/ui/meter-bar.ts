@@ -10,7 +10,7 @@ import type { CairoContext } from './cairo.ts';
 import { fillRoundedRect } from './cairo.ts';
 import { TRACK_COLOR, getStatusColor } from './palette.ts';
 
-const BAR_HEIGHT = 5;
+const BAR_HEIGHT = 6;
 
 export class MeterBar extends St.DrawingArea {
     static {
