@@ -7,15 +7,32 @@ import Gio from 'gi://Gio';
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import { CliGateway } from './lib/cli-gateway.ts';
-import { EXTENSION_VERSION, PANEL_METRICS, PANEL_POSITIONS } from './lib/constants.ts';
+import {
+    EXTENSION_VERSION,
+    PANEL_DETAILS,
+    PANEL_METRICS,
+    PANEL_POSITIONS,
+} from './lib/constants.ts';
 import { describeError, toAppError } from './lib/errors.ts';
-import { formatPercent } from './lib/format.ts';
+import { formatPercent, formatPlanPrice } from './lib/format.ts';
 
-const PANEL_METRIC_LABELS = ['Monthly used', 'Monthly remaining', 'Least remaining'];
+const PANEL_METRIC_LABELS = [
+    'Monthly used',
+    'Monthly remaining',
+    '5-hour remaining',
+    'Weekly remaining',
+    'Least remaining',
+];
+const PANEL_DETAIL_LABELS = ['None', 'Reset countdown', 'DeepSeek transition'];
 const PANEL_POSITION_LABELS = ['Left', 'Center', 'Right'];
 
 function panelMetricIndex(value: string): number {
     const index = PANEL_METRICS.indexOf(value as (typeof PANEL_METRICS)[number]);
+    return index >= 0 ? index : 0;
+}
+
+function panelDetailIndex(value: string): number {
+    const index = PANEL_DETAILS.indexOf(value as (typeof PANEL_DETAILS)[number]);
     return index >= 0 ? index : 0;
 }
 
@@ -65,10 +82,10 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
 
         this._buildPanelGroup(page, settings);
         this._buildRefreshGroup(page, settings);
-        this._buildAllowanceGroup(page, settings);
+        this._buildEstimateGroup(page, settings);
         this._buildPeakGroup(page, settings);
         this._buildSourceGroup(page, settings);
-        this._buildAboutGroup(page, window);
+        this._buildAboutGroup(page, window, settings);
     }
 
     private _buildPanelGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
@@ -97,6 +114,24 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         });
         group.add(row);
 
+        const detailRow = new Adw.ComboRow({
+            title: 'Secondary detail',
+            subtitle: 'A compact countdown or DeepSeek transition after the metric.',
+        });
+        const detailModel = new Gtk.StringList();
+        for (const label of PANEL_DETAIL_LABELS) {
+            detailModel.append(label);
+        }
+        detailRow.model = detailModel;
+        detailRow.selected = panelDetailIndex(settings.get_string('panel-detail'));
+        detailRow.connect('notify::selected', () => {
+            const value = PANEL_DETAILS[detailRow.selected];
+            if (value) {
+                settings.set_string('panel-detail', value);
+            }
+        });
+        group.add(detailRow);
+
         const positionRow = new Adw.ComboRow({
             title: 'Panel position',
             subtitle: 'Where the meter sits in the top panel.',
@@ -114,6 +149,16 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
             }
         });
         group.add(positionRow);
+
+        const warningRow = new Adw.SwitchRow({
+            title: 'Warning dot',
+            subtitle: 'Orange at 75% used, red at 90% or when a window is limited.',
+            active: settings.get_boolean('show-warning-dot'),
+        });
+        warningRow.connect('notify::active', () => {
+            settings.set_boolean('show-warning-dot', warningRow.active);
+        });
+        group.add(warningRow);
     }
 
     private _buildRefreshGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
@@ -138,13 +183,26 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         group.add(row);
     }
 
-    private _buildAllowanceGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
+    private _buildEstimateGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
         const group = new Adw.PreferencesGroup({
-            title: 'Allowance',
+            title: 'Estimates',
             description:
-                'The percentage is authoritative. Dollar values are estimates from that percentage.',
+                'Optional dollar context. The percentage is authoritative; dollars are calculated locally from that percentage.',
         });
         page.add(group);
+
+        let syncEstimateRows = (): void => {};
+
+        const estimateRow = new Adw.SwitchRow({
+            title: 'Show dollar estimates',
+            subtitle: 'Adds an estimated allowance line to the popup.',
+            active: settings.get_boolean('show-estimate'),
+        });
+        estimateRow.connect('notify::active', () => {
+            settings.set_boolean('show-estimate', estimateRow.active);
+            syncEstimateRows();
+        });
+        group.add(estimateRow);
 
         const allowanceRow = createSpinRow(
             'Monthly allowance',
@@ -165,7 +223,7 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
 
         const priceRow = createSpinRow(
             'Plan price',
-            'Subscription price shown in the popup. Set to 0 to hide it.',
+            'Subscription price shown in About. Set to 0 to hide it.',
             settings.get_int('plan-price-cents') / 100,
             0,
             100000,
@@ -176,6 +234,11 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
             settings.set_int('plan-price-cents', Math.max(0, Math.round(priceRow.value * 100)));
         });
         group.add(priceRow);
+
+        syncEstimateRows = (): void => {
+            allowanceRow.visible = settings.get_boolean('show-estimate');
+        };
+        syncEstimateRows();
     }
 
     private _buildPeakGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
@@ -188,7 +251,7 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
 
         const peakRow = new Adw.SwitchRow({
             title: 'Show peak hours',
-            subtitle: 'Adds the DeepSeek schedule and next transition to the popup.',
+            subtitle: 'Adds the DeepSeek timeline and next transition to the popup.',
             active: settings.get_boolean('show-peak'),
         });
         peakRow.connect('notify::active', () => {
@@ -263,13 +326,18 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         }
     }
 
-    private _buildAboutGroup(page: Adw.PreferencesPage, window: Adw.PreferencesWindow): void {
+    private _buildAboutGroup(
+        page: Adw.PreferencesPage,
+        window: Adw.PreferencesWindow,
+        settings: Gio.Settings,
+    ): void {
         const group = new Adw.PreferencesGroup({ title: 'About' });
         page.add(group);
 
+        const planPrice = formatPlanPrice(settings.get_int('plan-price-cents'));
         const row = new Adw.ActionRow({
             title: 'OpenCode Go Meter',
-            subtitle: `Version ${EXTENSION_VERSION} · local-only, no telemetry`,
+            subtitle: `Version ${EXTENSION_VERSION}${planPrice ? ` · ${planPrice}` : ''} · local-only, no telemetry`,
         });
         const button = new Gtk.Button({ label: 'Credits' });
         button.set_valign(Gtk.Align.CENTER);
