@@ -28,7 +28,7 @@ Version 0.1.0, targeting GNOME Shell 51. The extension is not yet published on e
 - GNOME Shell 51.
 - OpenCode 2.5 or newer, with its background service running and an active OpenCode Go subscription.
 - The `opencode` binary available in the session `PATH`, or set explicitly in Settings.
-- Optional: `mise` and `pnpm` for development.
+- Optional for development: `mise`, `pnpm` and the GNOME Shell development packages (see [Development](#development)).
 
 The extension calls the local OpenCode server through `opencode api`. It does not bundle or install OpenCode.
 
@@ -107,6 +107,8 @@ OGM_USE_REAL=1 mise run dev  # nested shell against real OpenCode
 ```
 
 Local hooks are optional per clone: `mise run hooks` installs commitlint on commit messages, Biome on staged files, and check/GJS/shexli on push. Bypass them with `LEFTHOOK=0` when necessary.
+
+Nested-shell tasks (`mise run dev`, `mise run test-ui`) need the Mutter development kit: `mutter-devkit` on Arch or Fedora, or `mutter-dev-bin` on Debian or Ubuntu. They also need GNOME Shell 51, `gjs`, `gnome-extensions`, `dbus-run-session`, `glib-compile-schemas` and `unzip`; on Debian and Ubuntu, `glib-compile-schemas` is in `libglib2.0-bin`. These are development-only requirements and are not needed to install or use the extension. See [CONTRIBUTING.md](CONTRIBUTING.md#development-prerequisites) for details.
 
 `mise run dev` uses a fake `opencode` binary and fixture data by default, so UI work is deterministic. Set `OGM_FAKE_STATE=warning`, `critical`, `limited`, `no-plan`, `empty-tokens`, `offline`, `auth`, `unsupported`, or `cli-failed` to exercise other states. `OGM_HEADLESS=1` runs the nested shell without a window.
 

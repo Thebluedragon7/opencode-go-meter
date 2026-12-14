@@ -2,6 +2,17 @@
 
 Thanks for taking the time to improve OpenCode Go Meter.
 
+## Development prerequisites
+
+Installing and using the extension only needs GNOME Shell 51 and OpenCode. Building, testing and debugging from source also needs:
+
+- GNOME Shell 51, `gjs`, `gnome-extensions`, `gsettings`, `glib-compile-schemas` and `dbus-run-session`.
+- The Mutter development kit for the nested Wayland shell used by `mise run dev` and `mise run test-ui`: `mutter-devkit` on Arch and Fedora, or `mutter-dev-bin` on Debian and Ubuntu. Without it, GNOME Shell cannot start the nested shell. `OGM_HEADLESS=1 mise run dev` skips the window but still requires the devkit.
+- `unzip` for package verification (`mise run pack`).
+- `mise` for the pinned toolchain. `mise install` provides Node, pnpm, Python, uv and Lefthook.
+
+On Debian and Ubuntu, `glib-compile-schemas` is provided by `libglib2.0-bin`. The CI workflow installs `libglib2.0-bin` and `unzip`; CI does not run the nested-shell tasks.
+
 ## Setup
 
 The project uses [mise](https://mise.jdx.dev/) for the toolchain and pnpm for dependencies:
