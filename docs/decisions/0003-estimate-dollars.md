@@ -1,7 +1,7 @@
 # 0003 · Estimate dollars from the percentage
 
 - Date: 2026-12-14
-- Status: accepted
+- Status: superseded by [0011](0011-remove-estimates.md)
 
 ## Context
 

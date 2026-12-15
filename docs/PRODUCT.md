@@ -6,7 +6,7 @@ Developers running OpenCode Go with DeepSeek models on GNOME 51. They check the 
 
 ## Product
 
-A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; the popup answers "what is it costing me, how many tokens did I use, and is now peak?". It reads usage through the local OpenCode CLI, not through an API key or browser session.
+A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; the popup answers "how much have I used, how many tokens did I use, and is now peak?". It reads usage through the local OpenCode CLI, not through an API key or browser session.
 
 ## Constraints
 
@@ -19,11 +19,11 @@ A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; 
 ## Ethical stance
 
 - Local only. No telemetry, analytics, clipboard access or credential storage.
-- Estimates are labeled `≈`; the percentage is authoritative.
+- Percentages and reset times from the local API are the only usage figures. No speculative dollar estimates.
+- Do not infer billing, auto-renewal or free-model quota status that the local API does not expose; the Console is authoritative for those.
 - Calm defaults: no notifications, no streaks, no gamification, no red until a limit is near.
 - The user chooses the panel position, metric, optional detail and refresh interval.
-- Dollar estimates are opt-in and secondary; the percentage is always the primary truth.
-- The token section states its scope: this device, not the whole workspace.
+- The **Local tokens** heading states its scope; no repeated “this device” label.
 
 ## Success
 
@@ -34,7 +34,7 @@ A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; 
 
 ## Open questions
 
-- Should an opt-in exact-spend mode read OpenCode's Console credential? It would improve dollar precision but broaden the secret surface.
 - Is a peak/off-peak token split worth the extra stats queries?
 - Should GNOME 50 be supported after testing?
 - Should the panel show the binding window instead of a stable monthly metric when 5-hour usage is high?
+- If the local OpenCode API later exposes billing or free-model quotas, should they become optional popup rows?

@@ -10,8 +10,8 @@ GNOME Shell
     └─ PanelIndicator
          └─ PopupContent
               ├─ MeterGauge (St.DrawingArea + Cairo)
-              ├─ MeterBar   (St.DrawingArea + Cairo)
-              └─ PeakStrip  (St.DrawingArea + Cairo)
+              ├─ PeakStrip  (St.DrawingArea + Cairo)
+              └─ TokenBar   (St.DrawingArea + Cairo)
 ```
 
 The extension has no network client. Authentication is delegated to OpenCode's own CLI; the extension never reads the server password or any API key.
@@ -39,7 +39,7 @@ with `Gio.Subprocess`, no shell, fixed arguments, stdout/stderr pipes, an 8s/20s
 - Limits: 300s default (60–600s setting), plus a refresh when the popup opens if older than 30s.
 - Failures: 30s, 60s, 120s, 240s, 300s backoff, capped by the poll interval.
 - Limited window: a one-shot timer refreshes just after the earliest reset.
-- Monthly stats: on popup open, cached for 5 minutes, never polled in the background. The 3s query cannot block the panel or the optional estimate.
+- Monthly stats: on popup open, cached for 5 minutes, never polled in the background. The 3s query cannot block the panel or usage rendering.
 - State is in memory only. There is no disk cache.
 
 ## State and errors
@@ -50,7 +50,7 @@ with `Gio.Subprocess`, no shell, fixed arguments, stdout/stderr pipes, an 8s/20s
 
 `PanelIndicator` builds the panel button, popup section and native actions. The extension places it in the left, center or right panel box from the `panel-position` setting; changing the setting recreates the indicator in the new box while keeping the usage service state. The label composes a `panel-metric` value with an optional `panel-detail` reset countdown or DeepSeek transition; a minute timer keeps the detail current. `PopupContent` owns the custom actor tree and updates labels/bars on state or clock changes. The drawing widgets use Cairo; the gauge fill and timeline now marker pick up the GNOME accent color.
 
-The popup is fixed at 400px of content and 414px total. Measured height with all sections is 460px at 1280×800; the offline state is 316px. Both fit a 768px screen with the top panel.
+The popup is fixed at 400px of content and 414px total. Measured height with all sections is 557px at 1280×800; the offline state is 369px. Both fit a 768px screen with the top panel. `St.BoxLayout` spacing is reapplied on style changes and mapping because the theme handler otherwise resets it. The token composition bar uses the same 356×8 drawing language as the gauge and timeline.
 
 ## Build
 
@@ -61,8 +61,8 @@ The popup is fixed at 400px of content and 414px total. Measured height with all
 
 ## Testing
 
-1. Unit tests on Node 24's native TypeScript support: peak boundaries, holidays, local-day timeline ranges, time zones, estimates, tokens, parsers, CLI classification, panel metrics and details, backoff.
+1. Unit tests on Node 24's native TypeScript support: peak boundaries, holidays, local-day timeline ranges, time zones, token formatting, parsers, CLI classification, panel metrics and details, backoff.
 2. GJS smoke test: the real gateway class against a fake `opencode` binary.
-3. UI test: a dev-only test extension opens the real popup in a nested headless shell and asserts labels, panel position/detail, optional estimate and allocation sizes.
+3. UI test: a dev-only test extension opens the real popup in a nested headless shell and asserts labels, panel position/detail, token-bar geometry/accessibility and allocation sizes.
 4. Live smoke test: the actual local CLI, gated by an environment variable.
 5. Manual: light/dark, 1×/2×, long workspace names, limited/offline/no-plan states, enable/disable cycles.

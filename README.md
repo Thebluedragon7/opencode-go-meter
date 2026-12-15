@@ -1,6 +1,6 @@
 # OpenCode Go Meter
 
-A calm GNOME Shell panel meter for OpenCode Go usage, estimated allowance value, local token counts, and DeepSeek peak hours.
+A calm GNOME Shell panel meter for OpenCode Go usage, local token counts, and DeepSeek peak hours.
 
 The panel shows the metric and optional detail you choose. Click it for a popup with monthly, 5-hour and weekly usage, reset countdowns, a local-day DeepSeek timeline, and token usage from this device.
 
@@ -19,9 +19,9 @@ Version 0.2.1, targeting GNOME Shell 51. The extension is not yet published on e
 - **Monthly gauge**: a full-width allowance gauge with 75% and 90% threshold marks.
 - **Panel position**: place the meter on the left, center or right of the top panel.
 - **All three Go windows**: 5-hour, weekly and monthly percentages with reset times.
-- **Optional allowance estimate**: `≈ $43.80 of $60`, hidden by default; derived from the authoritative percentage.
-- **Local tokens**: input, output and reasoning tokens from this device, with cache hit rate.
+- **Local tokens**: a compact composition bar for input, output and reasoning tokens from this device, with cache hit rate.
 - **DeepSeek hours**: live peak/off-peak state, next transition, a local-day timeline with a now marker, and 2026–2027 Chinese public holidays.
+- **Clock format**: choose 24-hour or 12-hour time for DeepSeek transitions.
 - **Zero configuration**: reads usage through the local OpenCode CLI. No API key, cookie or login.
 - **Local only**: no telemetry and no remote requests from the extension. No credentials are read, stored or logged.
 
@@ -59,17 +59,13 @@ The extension uses two read-only local endpoints through the OpenCode CLI:
 
 Authentication is delegated to OpenCode's own CLI. The extension passes fixed arguments to `opencode api`; it never reads the local server password, API keys or browser cookies. See [PRIVACY.md](PRIVACY.md).
 
-### Money is optional and estimated
+### Usage without speculative figures
 
-Dollar estimates are off by default. When enabled in Settings, the local API's whole percentage is multiplied by the configured monthly allowance:
-
-`73% × $60 = ≈ $43.80`
-
-The exact meter on the OpenCode Console can differ by a few cents because it uses unrounded micro-cents. The percentage is authoritative; dollar values are labeled with `≈`. Set the monthly allowance in Settings to match your plan. The plan price is shown in About, not in the popup header.
+The usage endpoint returns whole-number percentages and reset times, so the extension shows those directly and does not estimate dollar amounts. Billing, auto-renewal status and free-model quotas are not exposed by the local API; use **Open dashboard** for Console billing and plan details.
 
 ### Tokens are local
 
-The allowance is workspace-wide, but token counts come from the OpenCode history on this device. The popup labels the token section **this device** so the two scopes are not confused.
+The allowance is workspace-wide, but token counts come from the OpenCode history on this device. The popup’s **Local tokens** heading marks the scope without repeating a second label. The thin bar shows the relative share of uncached input, output and reasoning tokens. Cache reads stay out of the bar because their much larger count would flatten the other categories; the cache-hit rate is shown below it.
 
 ### DeepSeek peak hours
 
@@ -77,19 +73,17 @@ DeepSeek prices peak hours at 01:00–04:00 and 06:00–10:00 UTC, Monday to Fri
 
 ## Settings
 
-| Setting               | Default      | Purpose                                                                |
-| --------------------- | ------------ | ---------------------------------------------------------------------- |
-| Panel metric          | Monthly used | Monthly used/remaining, 5-hour or weekly remaining, or least remaining |
-| Secondary detail      | None         | None, reset countdown, or the next DeepSeek transition                 |
-| Panel position        | Left         | Left, center, or right section of the top panel                        |
-| Warning dot           | On           | Orange at 75% used, red at 90% or when a window is limited             |
-| Poll interval         | 300 s        | How often to read usage limits                                         |
-| Show dollar estimates | Off          | Optional local allowance estimate; percentage remains authoritative    |
-| Monthly allowance     | $60.00       | Used only when dollar estimates are shown                              |
-| Plan price            | $10.00/mo    | Shown in About                                                         |
-| Show peak hours       | On           | DeepSeek timeline, state and next transition                           |
-| Show local tokens     | On           | Token section in the popup                                             |
-| OpenCode binary       | `opencode`   | Command or absolute path                                               |
+| Setting           | Default      | Purpose                                                                |
+| ----------------- | ------------ | ---------------------------------------------------------------------- |
+| Panel metric      | Monthly used | Monthly used/remaining, 5-hour or weekly remaining, or least remaining |
+| Secondary detail  | None         | None, reset countdown, or the next DeepSeek transition                 |
+| Panel position    | Left         | Left, center, or right section of the top panel                        |
+| Warning dot       | On           | Orange at 75% used, red at 90% or when a window is limited             |
+| Poll interval     | 300 s        | How often to read usage limits                                         |
+| Show peak hours   | On           | DeepSeek timeline, state and next transition                           |
+| Show local tokens | On           | Token section in the popup                                             |
+| Clock format      | 24-hour      | 24-hour or 12-hour DeepSeek transition times                           |
+| OpenCode binary   | `opencode`   | Command or absolute path                                               |
 
 ## Development
 
@@ -121,9 +115,9 @@ The repository uses TypeScript 7 and pnpm 12, both pinned by `mise.toml`. TypeSc
 
 ## Testing
 
-- **Unit tests**: peak boundaries, weekends and Chinese holidays, Kathmandu/UTC clock formatting, allowance math, token formatting, response parsing, CLI error classification, panel metrics, panel detail, panel placement and backoff.
+- **Unit tests**: peak boundaries, weekends and Chinese holidays, Kathmandu/UTC clock formatting, token formatting, response parsing, CLI error classification, panel metrics, panel detail, panel placement and backoff.
 - **GJS smoke test**: real `Gio.Subprocess` gateway against a fake `opencode` binary.
-- **UI test**: opens the real popup in a nested GNOME Shell and verifies the panel label, menu size, gauge/bar/timeline allocation, optional estimate, peak, token and panel-detail labels.
+- **UI test**: opens the real popup in a nested GNOME Shell and verifies the panel label, menu size, gauge/timeline/token-bar allocation, peak, token and panel-detail labels.
 - **Live smoke test**: `OPENCODE_GO_METER_LIVE=1 mise exec -- pnpm test:live` against the running local OpenCode service.
 
 ## Packaging notes

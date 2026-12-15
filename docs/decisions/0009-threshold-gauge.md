@@ -17,7 +17,7 @@ The month ring and the remaining percentage repeated the same figure as two comp
 
 ## Consequences
 
-- The popup settles at 460px tall at 1280×800 with a wider 400px content area, more breathing room, and a separate transition countdown.
-- The gauge, window bars and timeline share one horizontal measurement language.
+- The popup settled at 545px tall at 1280×800 at this stage (557px after the later token composition bar) with a wider 400px content area and working section spacing; the spacing reset fix is documented in [0010](0010-layout-spacing.md).
+- The gauge and timeline share one horizontal measurement language; the later 0.3.0 plain popup replaced the 5-hour and weekly bars with one-line rows.
 - The panel warning dot and popup gauge now describe the same thresholds.
 - `MeterRing` is removed; `MeterGauge` owns the monthly gauge drawing.
