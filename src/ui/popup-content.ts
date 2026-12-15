@@ -27,6 +27,7 @@ import {
 import type { PeakState, ServiceState, UsageWindow } from '../lib/types.ts';
 import { MeterGauge } from './meter-gauge.ts';
 import { PeakStrip } from './peak-strip.ts';
+import { TokenBar } from './token-bar.ts';
 
 interface WindowRow {
     box: St.BoxLayout;
@@ -116,7 +117,13 @@ export class PopupContent {
     private _peakStrip!: PeakStrip;
 
     private _tokensBox!: St.BoxLayout;
-    private _tokenLine!: St.Label;
+    private _tokensTotal!: St.Label;
+    private _tokensFigure!: St.BoxLayout;
+    private _tokenBar!: TokenBar;
+    private _tokensLegend!: St.BoxLayout;
+    private _tokenInput!: St.Label;
+    private _tokenOutput!: St.Label;
+    private _tokenReasoning!: St.Label;
     private _tokensFoot!: St.Label;
 
     private _statusLabel!: St.Label;
@@ -288,23 +295,53 @@ export class PopupContent {
     }
 
     private _buildTokens(): void {
-        this._tokensBox = vertical(12);
+        this._tokensBox = vertical(10);
         this._tokensBox.x_expand = true;
         const titleRow = horizontal(8);
         titleRow.x_expand = true;
         const title = label('Local tokens', 'ogm-section-title');
         title.x_expand = true;
+        this._tokensTotal = label('', 'ogm-tokens-total');
+        this._tokensTotal.x_align = Clutter.ActorAlign.END;
         titleRow.add_child(title);
+        titleRow.add_child(this._tokensTotal);
 
-        this._tokenLine = label('—', 'ogm-token-line');
-        this._tokenLine.x_expand = true;
-        this._tokenLine.clutter_text.line_wrap = true;
+        this._tokensFigure = vertical(8);
+        this._tokensFigure.x_expand = true;
+        this._tokenBar = new TokenBar();
+
+        this._tokensLegend = horizontal(12);
+        this._tokensLegend.x_expand = true;
+        const inputItem = this._createTokenLegendItem('ogm-token-dot-input');
+        this._tokenInput = inputItem.label;
+        const outputItem = this._createTokenLegendItem('ogm-token-dot-output');
+        this._tokenOutput = outputItem.label;
+        const reasoningItem = this._createTokenLegendItem('ogm-token-dot-reasoning');
+        this._tokenReasoning = reasoningItem.label;
+        this._tokensLegend.add_child(inputItem.box);
+        this._tokensLegend.add_child(outputItem.box);
+        this._tokensLegend.add_child(reasoningItem.box);
+
+        this._tokensFigure.add_child(this._tokenBar);
+        this._tokensFigure.add_child(this._tokensLegend);
+
         this._tokensFoot = caption();
 
         this._tokensBox.add_child(titleRow);
-        this._tokensBox.add_child(this._tokenLine);
+        this._tokensBox.add_child(this._tokensFigure);
         this._tokensBox.add_child(this._tokensFoot);
         this.widget.add_child(this._tokensBox);
+    }
+
+    private _createTokenLegendItem(dotClass: string): { box: St.BoxLayout; label: St.Label } {
+        const box = horizontal(5);
+        const dot = new St.Widget({ style_class: `ogm-token-dot ${dotClass}` });
+        dot.y_align = Clutter.ActorAlign.CENTER;
+        const text = label('—', 'ogm-token-legend');
+        text.y_align = Clutter.ActorAlign.CENTER;
+        box.add_child(dot);
+        box.add_child(text);
+        return { box, label: text };
     }
 
     private _renderPeak(now: Date, nowMs: number): void {
@@ -413,30 +450,48 @@ export class PopupContent {
         this._emptyBody.text = 'Press Refresh now to try again.';
     }
 
+    private _setTokenLegend(input: string, output: string, reasoning: string): void {
+        this._tokenInput.text = `${input} input`;
+        this._tokenOutput.text = `${output} output`;
+        this._tokenReasoning.text = `${reasoning} reasoning`;
+    }
+
     private _renderTokens(state: Readonly<ServiceState>): void {
         if (state.stats) {
-            this._tokenLine.text =
-                `${formatTokens(state.stats.input)} input · ` +
-                `${formatTokens(state.stats.output)} output · ` +
-                `${formatTokens(state.stats.reasoning)} reasoning`;
-
-            const empty =
-                state.stats.input +
-                    state.stats.output +
-                    state.stats.reasoning +
-                    state.stats.cacheRead ===
-                0;
+            const { input, output, reasoning, cacheRead, cachedPercent } = state.stats;
+            const total = input + output + reasoning;
+            const empty = total + cacheRead === 0;
             if (empty) {
+                this._tokensFigure.visible = false;
+                this._tokensTotal.visible = false;
                 this._tokensFoot.text = 'No local Go usage in this period';
-            } else {
-                this._tokensFoot.text =
-                    `${formatCachedPercent(state.stats.cachedPercent)} input` +
-                    (state.statsLoading ? ' · updating…' : '');
+                return;
             }
+
+            this._tokensFigure.visible = true;
+            this._tokenBar.visible = true;
+            this._tokensTotal.visible = true;
+            this._tokensTotal.text = `${formatTokens(total)} total`;
+            this._setTokenLegend(
+                formatTokens(input),
+                formatTokens(output),
+                formatTokens(reasoning),
+            );
+            this._tokenBar.setValues(input, output, reasoning);
+            this._tokenBar.accessible_name =
+                `Token breakdown: ${formatTokens(input)} input, ` +
+                `${formatTokens(output)} output, ${formatTokens(reasoning)} reasoning. ` +
+                `${formatCachedPercent(cachedPercent)} input.`;
+            this._tokensFoot.text =
+                `${formatCachedPercent(cachedPercent)} input` +
+                (state.statsLoading ? ' · updating…' : '');
             return;
         }
 
-        this._tokenLine.text = 'Input — · Output — · Reasoning —';
+        this._tokensFigure.visible = true;
+        this._tokenBar.visible = false;
+        this._tokensTotal.visible = false;
+        this._setTokenLegend('—', '—', '—');
         if (state.statsLoading) {
             this._tokensFoot.text = 'Loading tokens…';
         } else if (state.statsError) {

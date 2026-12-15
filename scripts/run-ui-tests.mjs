@@ -120,8 +120,16 @@ assert.ok(healthy.stripSize[0] > 200 && healthy.stripSize[1] > 0, `strip ${healt
 assert.equal(healthy.heroRemaining, '27% left');
 assert.match(healthy.heroReset, /^73% used · resets in /);
 assert.equal(healthy.detailVisible, false);
-assert.match(healthy.tokenLine, /^73\.44M input · 6\.45M output · 9\.49M reasoning$/);
-assert.match(healthy.tokenFoot, /cached/);
+assert.deepEqual(healthy.tokenBarSize, [356, 8]);
+assert.equal(healthy.tokenBarVisible, true);
+assert.equal(healthy.tokenTotalVisible, true);
+assert.equal(healthy.tokenTotal, '89.38M total');
+assert.deepEqual(healthy.tokenLegend, ['73.44M input', '6.45M output', '9.49M reasoning']);
+assert.equal(
+    healthy.tokenAccessible,
+    'Token breakdown: 73.44M input, 6.45M output, 9.49M reasoning. 99% cached input.',
+);
+assert.equal(healthy.tokenFoot, '99% cached input');
 assert.ok(healthy.chipPadding >= 6, `chip padding ${healthy.chipPadding}`);
 assert.ok(['Peak', 'Off-peak', 'Holiday'].includes(healthy.chip));
 assert.ok(healthy.peakStatus.length > 0);
@@ -182,7 +190,9 @@ console.log(
     `  panel positions: default=${healthy.panelBox} right=${payload.positionRight.panelBox} ` +
         `center=${payload.positionCenter.panelBox} left=${payload.positionLeft.panelBox}`,
 );
-console.log(`  tokens: ${healthy.tokenLine} · ${healthy.tokenFoot}`);
+console.log(
+    `  tokens: ${healthy.tokenTotal} · ${healthy.tokenLegend.join(' · ')} · ${healthy.tokenFoot}`,
+);
 console.log(
     `  panel detail: reset=${JSON.stringify(payload.detailReset.detail)} ` +
         `deepseek=${JSON.stringify(payload.detailDeepseek.detail)}`,
