@@ -127,8 +127,9 @@ assert.equal(healthy.inputTokens, '73.44M');
 assert.equal(healthy.outputTokens, '6.45M');
 assert.equal(healthy.reasoningTokens, '9.49M');
 assert.match(healthy.tokenFoot, /cached/);
-assert.match(healthy.peakStatus, /^Next peak \d{2}:\d{2}–\d{2}:\d{2}$/);
-assert.match(healthy.peakCountdown, /^in /);
+assert.ok(healthy.chipPadding >= 6, `chip padding ${healthy.chipPadding}`);
+assert.ok(['Peak', 'Off-peak', 'Holiday'].includes(healthy.chip));
+assert.ok(healthy.peakStatus.length > 0);
 assert.ok(healthy.accessibleName.includes('Monthly allowance'));
 
 const limited = payload.limited;

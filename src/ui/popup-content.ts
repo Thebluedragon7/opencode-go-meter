@@ -207,7 +207,7 @@ export class PopupContent {
         titleBox.add_child(title);
         titleBox.add_child(this._headerSubtitle);
 
-        this._chip = horizontal(9);
+        this._chip = horizontal(0);
         this._chip.style_class = 'ogm-chip';
         this._chip.y_align = Clutter.ActorAlign.CENTER;
         this._chipDot = new St.Widget({ style_class: 'ogm-chip-dot ogm-dot-offpeak' });

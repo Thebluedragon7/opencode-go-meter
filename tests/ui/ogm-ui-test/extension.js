@@ -3,6 +3,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -280,6 +281,7 @@ export default class OpenCodeGoMeterUiTest extends Extension {
             detail: indicator._detailLabel.text,
             detailVisible: indicator._detailLabel.visible,
             chip: content._chipLabel.text,
+            chipPadding: content._chipLabel.get_theme_node().get_padding(St.Side.LEFT),
             peakStatus: content._peakStatus.text,
             peakCountdown: content._peakCountdown.text,
             inputTokens: content._inputValue.text,
