@@ -131,8 +131,23 @@ export default class OpenCodeGoMeterUiTest extends Extension {
     _stepHealthy() {
         this._results.healthy = this._snapshot();
         this._withCapture('healthy', () => {
-            this._indicator.render(limitedState(this._indicator));
-            this._schedule(700, () => this._stepLimited());
+            this._captureDetail('reset', 'panel-detail-reset', () => {
+                this._captureDetail('deepseek', 'panel-detail-deepseek', () => {
+                    this._indicator.render(limitedState(this._indicator));
+                    this._schedule(700, () => this._stepLimited());
+                });
+            });
+        });
+    }
+
+    _captureDetail(detail, name, next) {
+        const settings = this._indicator._settings;
+        settings.set_string('panel-detail', detail);
+        this._schedule(300, () => {
+            this._withCapture(name, () => {
+                settings.set_string('panel-detail', 'none');
+                this._schedule(250, next);
+            });
         });
     }
 

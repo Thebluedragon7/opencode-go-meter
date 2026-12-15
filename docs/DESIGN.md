@@ -2,7 +2,7 @@
 
 ## Mode
 
-Operate. The visitor completes a task: read usage, understand cost, check DeepSeek timing. Ambition is precision and restraint, not spectacle.
+Operate. The visitor completes a task: read usage, check token composition, time DeepSeek work. Ambition is precision and restraint, not spectacle.
 
 ## Point of view
 

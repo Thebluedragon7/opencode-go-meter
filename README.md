@@ -1,12 +1,12 @@
 # OpenCode Go Meter
 
-A calm GNOME Shell panel meter for OpenCode Go usage, local token counts, and DeepSeek peak hours.
+A calm, plain GNOME status-menu meter for OpenCode Go usage, local token counts, and DeepSeek peak hours. No dashboard and no speculative dollar estimates.
 
-The panel shows the metric and optional detail you choose. Click it for a popup with monthly, 5-hour and weekly usage, reset countdowns, a local-day DeepSeek timeline, and token usage from this device.
+The panel shows the metric and optional secondary detail you choose. Click it for a popup with the monthly allowance, 5-hour and weekly windows, a local-day DeepSeek timeline, and the local token composition bar.
 
-![Popup showing monthly, weekly and 5-hour usage](docs/screenshots/popup-healthy.png)
+![OpenCode Go Meter popup showing the monthly allowance, 5-hour and weekly rows, DeepSeek timeline and local token breakdown](docs/screenshots/popup-healthy.png)
 
-The screenshots use fixture data and a demo workspace. See also [limited usage](docs/screenshots/popup-limited.png) and [OpenCode offline](docs/screenshots/popup-offline.png).
+The screenshots come from nested-shell captures against fixture data and a demo workspace. See [Screenshots](#screenshots) for panel detail, limited, offline and preferences views.
 
 ## Status
 
@@ -14,6 +14,7 @@ Version 0.3.0, targeting GNOME Shell 51. The extension is not yet published on e
 
 ## Features
 
+- **Plain popup**: one monthly allowance gauge, quiet 5-hour and weekly rows, a neutral DeepSeek timeline, and a local token composition bar. No cards or dashboard widgets.
 - **Panel usage**: monthly used or remaining, 5-hour or weekly remaining, or the least remaining of the three windows.
 - **Panel detail**: optionally append a compact reset countdown or the next DeepSeek transition.
 - **Monthly gauge**: a full-width allowance gauge with 75% and 90% threshold marks.
@@ -24,6 +25,26 @@ Version 0.3.0, targeting GNOME Shell 51. The extension is not yet published on e
 - **Clock format**: choose 24-hour or 12-hour time for DeepSeek transitions.
 - **Zero configuration**: reads usage through the local OpenCode CLI. No API key, cookie or login.
 - **Local only**: no telemetry and no remote requests from the extension. No credentials are read, stored or logged.
+
+## Screenshots
+
+### Panel secondary detail
+
+The optional secondary detail appears next to the panel metric. Choose **Reset countdown** or **DeepSeek transition** in Settings.
+
+| Reset countdown                                                                                 | DeepSeek transition                                                                                        |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Top panel reading Go 73% with a 21h reset countdown](docs/screenshots/panel-detail-reset.png) | ![Top panel reading Go 73% with the next DeepSeek peak in 12h](docs/screenshots/panel-detail-deepseek.png) |
+
+### Popup states
+
+| Limited                                                                                 | Offline                                                                |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| ![Popup with the monthly and 5-hour limits reached](docs/screenshots/popup-limited.png) | ![Popup while OpenCode is offline](docs/screenshots/popup-offline.png) |
+
+### Preferences
+
+![OpenCode Go Meter preferences showing Panel, Popup content with the clock format setting, and Refresh](docs/screenshots/preferences.png)
 
 ## Requirements
 

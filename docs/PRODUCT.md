@@ -8,6 +8,8 @@ Developers running OpenCode Go with DeepSeek models on GNOME 51. They check the 
 
 A GNOME Shell panel indicator and popup. The panel answers "how much is left?"; the popup answers "how much have I used, how many tokens did I use, and is now peak?". It reads usage through the local OpenCode CLI, not through an API key or browser session.
 
+The popup stays a plain GNOME status menu: one monthly gauge, quiet 5-hour and weekly rows, a neutral DeepSeek timeline, and a compact local token bar. No cards, dashboard widgets or speculative dollar figures.
+
 ## Constraints
 
 - GNOME Shell 51 only. St and Clutter in the shell; GTK 4 and libadwaita in preferences.
