@@ -2,7 +2,7 @@
 
 export const EXTENSION_UUID = 'opencode-go-meter@thebluedragon7.github.io';
 export const EXTENSION_NAME = 'OpenCode Go Meter';
-export const EXTENSION_VERSION = '0.2.0';
+export const EXTENSION_VERSION = '0.2.1';
 export const SETTINGS_SCHEMA_ID = 'org.gnome.shell.extensions.opencode-go-meter';
 
 export const OPENCODE_CONSOLE_URL = 'https://opencode.ai/console';
