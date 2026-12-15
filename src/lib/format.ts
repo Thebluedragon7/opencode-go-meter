@@ -1,19 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-const USD = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
-
-const USD_WHOLE = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-});
-
 const COMPACT = new Intl.NumberFormat('en-US', {
     notation: 'compact',
     maximumFractionDigits: 2,
@@ -35,37 +21,6 @@ export function roundPercent(value: number): number {
 
 export function formatPercent(value: number): string {
     return `${roundPercent(value)}%`;
-}
-
-export function formatUsdCents(cents: number, trimZeroCents = false): string {
-    const safeCents = Number.isFinite(cents) ? Math.round(cents) : 0;
-    if (trimZeroCents && safeCents % 100 === 0) {
-        return USD_WHOLE.format(safeCents / 100);
-    }
-
-    return USD.format(safeCents / 100);
-}
-
-export function formatPlanPrice(cents: number): string {
-    if (!Number.isFinite(cents) || cents <= 0) {
-        return '';
-    }
-
-    return `${formatUsdCents(cents, true)}/mo`;
-}
-
-export function estimateUsedCents(percent: number, allowanceCents: number): number {
-    const safeAllowance = Number.isFinite(allowanceCents) ? Math.max(0, allowanceCents) : 0;
-    return Math.round((clampPercent(percent) / 100) * safeAllowance);
-}
-
-export function formatAllowanceEstimate(percent: number, allowanceCents: number): string {
-    if (!Number.isFinite(allowanceCents) || allowanceCents <= 0) {
-        return '';
-    }
-
-    const usedCents = estimateUsedCents(percent, allowanceCents);
-    return `≈ ${formatUsdCents(usedCents, true)} of ${formatUsdCents(allowanceCents, true)}`;
 }
 
 export function formatTokens(value: number): string {

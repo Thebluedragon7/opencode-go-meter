@@ -4,35 +4,21 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-    formatAllowanceEstimate,
     formatCachedPercent,
     formatClock,
     formatCompactDuration,
     formatDuration,
     formatNextTransition,
     formatPercent,
-    formatPlanPrice,
     formatResetRelative,
     formatTokens,
     formatUpdatedRelative,
-    formatUsdCents,
     truncateText,
 } from '../../src/lib/format.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-
-test('formats USD values and allowance estimates', () => {
-    assert.equal(formatUsdCents(4380), '$43.80');
-    assert.equal(formatUsdCents(6000, true), '$60');
-    assert.equal(formatUsdCents(6001, true), '$60.01');
-    assert.equal(formatAllowanceEstimate(73, 6000), '≈ $43.80 of $60');
-    assert.equal(formatAllowanceEstimate(100, 6000), '≈ $60 of $60');
-    assert.equal(formatAllowanceEstimate(73, 0), '');
-    assert.equal(formatPlanPrice(1000), '$10/mo');
-    assert.equal(formatPlanPrice(0), '');
-});
 
 test('formats percentages and token counts', () => {
     assert.equal(formatPercent(73.4), '73%');

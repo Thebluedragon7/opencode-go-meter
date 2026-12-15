@@ -153,10 +153,8 @@ export default class OpenCodeGoMeterUiTest extends Extension {
                         this._setDetailAndSnapshot('reset', 'detailReset', () => {
                             this._setDetailAndSnapshot('deepseek', 'detailDeepseek', () => {
                                 this._setDetailAndSnapshot('none', 'detailNone', () => {
-                                    this._setEstimateAndSnapshot(() => {
-                                        this._setTimeFormatAndSnapshot(() => {
-                                            this._write({ ok: true, ...this._results });
-                                        });
+                                    this._setTimeFormatAndSnapshot(() => {
+                                        this._write({ ok: true, ...this._results });
                                     });
                                 });
                             });
@@ -196,19 +194,6 @@ export default class OpenCodeGoMeterUiTest extends Extension {
                 detail: indicator._detailLabel.text,
                 detailVisible: indicator._detailLabel.visible,
             };
-            next();
-        });
-    }
-
-    _setEstimateAndSnapshot(next) {
-        const settings = this._indicator._settings;
-        settings.set_boolean('show-estimate', true);
-        this._schedule(300, () => {
-            this._results.estimate = {
-                visible: this._indicator._content._heroMoney.visible,
-                text: this._indicator._content._heroMoney.text,
-            };
-            settings.set_boolean('show-estimate', false);
             next();
         });
     }
@@ -279,15 +264,11 @@ export default class OpenCodeGoMeterUiTest extends Extension {
             gaugeSize: [content._gauge.get_width(), content._gauge.get_height()],
             gaugeAccessible: content._gauge.accessible_name,
             stripSize: [content._peakStrip.get_width(), content._peakStrip.get_height()],
-            barSize: [content._rollingRow.bar.get_width(), content._rollingRow.bar.get_height()],
             dataVisible: content._dataBox.visible,
             tokensVisible: content._tokensBox.visible,
             emptyVisible: content._emptyBox.visible,
             emptyTitle: content._emptyTitle.text,
             emptyBody: content._emptyBody.text,
-            heroUsed: content._heroUsed.text,
-            heroMoney: content._heroMoney.text,
-            estimateVisible: content._heroMoney.visible,
             heroRemaining: content._heroRemaining.text,
             heroReset: content._heroReset.text,
             detail: indicator._detailLabel.text,
@@ -295,10 +276,7 @@ export default class OpenCodeGoMeterUiTest extends Extension {
             chip: content._chipLabel.text,
             chipPadding: content._chipLabel.get_theme_node().get_padding(St.Side.LEFT),
             peakStatus: content._peakStatus.text,
-            peakCountdown: content._peakCountdown.text,
-            inputTokens: content._inputValue.text,
-            outputTokens: content._outputValue.text,
-            reasoningTokens: content._reasoningValue.text,
+            tokenLine: content._tokenLine.text,
             tokenFoot: content._tokensFoot.text,
             status: content._statusLabel.text,
             accessibleName: indicator.accessible_name,

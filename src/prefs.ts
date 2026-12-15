@@ -15,7 +15,7 @@ import {
     TIME_FORMATS,
 } from './lib/constants.ts';
 import { describeError, toAppError } from './lib/errors.ts';
-import { formatPercent, formatPlanPrice } from './lib/format.ts';
+import { formatPercent } from './lib/format.ts';
 
 const PANEL_METRIC_LABELS = [
     'Monthly used',
@@ -90,9 +90,8 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         this._buildPanelGroup(page, settings);
         this._buildPopupGroup(page, settings);
         this._buildRefreshGroup(page, settings);
-        this._buildEstimateGroup(page, settings);
         this._buildSourceGroup(page, settings);
-        this._buildAboutGroup(page, window, settings);
+        this._buildAboutGroup(page, window);
     }
 
     private _buildPanelGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
@@ -188,64 +187,6 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
             settings.set_int('refresh-interval', Math.round(row.value));
         });
         group.add(row);
-    }
-
-    private _buildEstimateGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
-        const group = new Adw.PreferencesGroup({
-            title: 'Estimates',
-            description:
-                'Optional dollar context. The percentage is authoritative; dollars are calculated locally from that percentage.',
-        });
-        page.add(group);
-
-        let syncEstimateRows = (): void => {};
-
-        const estimateRow = new Adw.SwitchRow({
-            title: 'Show dollar estimates',
-            subtitle: 'Adds an estimated allowance line to the popup.',
-            active: settings.get_boolean('show-estimate'),
-        });
-        estimateRow.connect('notify::active', () => {
-            settings.set_boolean('show-estimate', estimateRow.active);
-            syncEstimateRows();
-        });
-        group.add(estimateRow);
-
-        const allowanceRow = createSpinRow(
-            'Monthly allowance',
-            'Included usage value in USD. Go defaults to $60 for DeepSeek Flash.',
-            settings.get_int('monthly-allowance-cents') / 100,
-            0,
-            100000,
-            1,
-            2,
-        );
-        allowanceRow.connect('notify::value', () => {
-            settings.set_int(
-                'monthly-allowance-cents',
-                Math.max(0, Math.round(allowanceRow.value * 100)),
-            );
-        });
-        group.add(allowanceRow);
-
-        const priceRow = createSpinRow(
-            'Plan price',
-            'Subscription price shown in About. Set to 0 to hide it.',
-            settings.get_int('plan-price-cents') / 100,
-            0,
-            100000,
-            1,
-            2,
-        );
-        priceRow.connect('notify::value', () => {
-            settings.set_int('plan-price-cents', Math.max(0, Math.round(priceRow.value * 100)));
-        });
-        group.add(priceRow);
-
-        syncEstimateRows = (): void => {
-            allowanceRow.visible = settings.get_boolean('show-estimate');
-        };
-        syncEstimateRows();
     }
 
     private _buildPopupGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {
@@ -350,18 +291,13 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
         }
     }
 
-    private _buildAboutGroup(
-        page: Adw.PreferencesPage,
-        window: Adw.PreferencesWindow,
-        settings: Gio.Settings,
-    ): void {
+    private _buildAboutGroup(page: Adw.PreferencesPage, window: Adw.PreferencesWindow): void {
         const group = new Adw.PreferencesGroup({ title: 'About' });
         page.add(group);
 
-        const planPrice = formatPlanPrice(settings.get_int('plan-price-cents'));
         const row = new Adw.ActionRow({
             title: 'OpenCode Go Meter',
-            subtitle: `Version ${EXTENSION_VERSION}${planPrice ? ` · ${planPrice}` : ''} · local-only, no telemetry`,
+            subtitle: `Version ${EXTENSION_VERSION} · local-only, no telemetry`,
         });
         const button = new Gtk.Button({ label: 'Credits' });
         button.set_valign(Gtk.Align.CENTER);
@@ -376,7 +312,7 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
                 developers: ['Milan Gurung (thebluedragon7) https://github.com/Thebluedragon7'],
                 designers: ['Milan Gurung (thebluedragon7)'],
                 comments:
-                    'A calm panel meter for OpenCode Go usage, estimated allowance value, local token counts and DeepSeek peak hours.',
+                    'A calm panel meter for OpenCode Go usage, local token counts and DeepSeek peak hours.',
                 website: 'https://github.com/Thebluedragon7/opencode-go-meter',
                 issue_url: 'https://github.com/Thebluedragon7/opencode-go-meter/issues',
                 license_type: Gtk.License.GPL_2_0,

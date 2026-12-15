@@ -114,18 +114,13 @@ assert.ok(
     healthy.menuHeight > 300 && healthy.menuHeight < 740,
     `menu height ${healthy.menuHeight}`,
 );
-assert.deepEqual(healthy.gaugeSize, [356, 12]);
+assert.deepEqual(healthy.gaugeSize, [356, 8]);
 assert.match(healthy.gaugeAccessible, /Warning threshold 75%, critical 90%/);
 assert.ok(healthy.stripSize[0] > 200 && healthy.stripSize[1] > 0, `strip ${healthy.stripSize}`);
-assert.ok(healthy.barSize[0] > 300 && healthy.barSize[1] > 0, `bar ${healthy.barSize}`);
-assert.equal(healthy.heroUsed, '73% used');
 assert.equal(healthy.heroRemaining, '27% left');
-assert.match(healthy.heroReset, /^resets in /);
+assert.match(healthy.heroReset, /^73% used · resets in /);
 assert.equal(healthy.detailVisible, false);
-assert.equal(healthy.estimateVisible, false);
-assert.equal(healthy.inputTokens, '73.44M');
-assert.equal(healthy.outputTokens, '6.45M');
-assert.equal(healthy.reasoningTokens, '9.49M');
+assert.match(healthy.tokenLine, /^73\.44M input · 6\.45M output · 9\.49M reasoning$/);
 assert.match(healthy.tokenFoot, /cached/);
 assert.ok(healthy.chipPadding >= 6, `chip padding ${healthy.chipPadding}`);
 assert.ok(['Peak', 'Off-peak', 'Holiday'].includes(healthy.chip));
@@ -134,11 +129,10 @@ assert.ok(healthy.accessibleName.includes('Monthly allowance'));
 
 const limited = payload.limited;
 assert.equal(limited.panelLabel, 'Go limit');
-assert.equal(limited.heroUsed, '100% used');
 assert.equal(limited.heroRemaining, '0% left');
-assert.equal(limited.estimateVisible, false);
+assert.match(limited.heroReset, /^100% used · resets in /);
 assert.ok(limited.menuHeight < 740, `limited menu height ${limited.menuHeight}`);
-assert.deepEqual(limited.gaugeSize, [356, 12]);
+assert.deepEqual(limited.gaugeSize, [356, 8]);
 
 const offline = payload.offline;
 assert.equal(offline.panelLabel, 'Go —');
@@ -169,10 +163,6 @@ assert.equal(payload.detailDeepseek.detailVisible, true);
 assert.match(payload.detailDeepseek.detail, /^· (peak|off-peak|holiday)/);
 assert.equal(payload.detailNone.detailVisible, false);
 
-assert.deepEqual(payload.estimate, {
-    visible: true,
-    text: '≈ $43.80 of $60',
-});
 assert.ok(typeof payload.time12h === 'string' && payload.time12h.length > 0);
 if (/\d{1,2}:\d{2}/.test(payload.time12h)) {
     assert.match(payload.time12h, /(AM|PM)/);
@@ -184,15 +174,15 @@ for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {
     const shotInfo = existsSync(shot) ? ` shot=${shot}` : '';
     console.log(
         `  ${scenario}: panel=${JSON.stringify(data.panelLabel)} box=${data.panelBox} ` +
-            `menu=${data.menuWidth}x${data.menuHeight} gauge=${JSON.stringify(data.gaugeSize)} ` +
-            `bar=${JSON.stringify(data.barSize)}${shotInfo}`,
+            `menu=${data.menuWidth}x${data.menuHeight} gauge=${JSON.stringify(data.gaugeSize)}` +
+            shotInfo,
     );
 }
 console.log(
     `  panel positions: default=${healthy.panelBox} right=${payload.positionRight.panelBox} ` +
         `center=${payload.positionCenter.panelBox} left=${payload.positionLeft.panelBox}`,
 );
-console.log(`  estimate: ${payload.estimate.visible ? payload.estimate.text : 'hidden'}`);
+console.log(`  tokens: ${healthy.tokenLine} · ${healthy.tokenFoot}`);
 console.log(
     `  panel detail: reset=${JSON.stringify(payload.detailReset.detail)} ` +
         `deepseek=${JSON.stringify(payload.detailDeepseek.detail)}`,

@@ -5,7 +5,6 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {
-    formatAllowanceEstimate,
     formatCachedPercent,
     formatClock,
     formatDuration,
@@ -25,25 +24,34 @@ import {
     getNextPeakWindow,
     getPeakState,
 } from '../lib/peak-hours.ts';
-import type { PeakState, ServiceState, StatusLevel, UsageWindow } from '../lib/types.ts';
-import { MeterBar } from './meter-bar.ts';
+import type { PeakState, ServiceState, UsageWindow } from '../lib/types.ts';
 import { MeterGauge } from './meter-gauge.ts';
 import { PeakStrip } from './peak-strip.ts';
 
 interface WindowRow {
     box: St.BoxLayout;
-    percent: St.Label;
-    reset: St.Label;
-    bar: MeterBar;
+    meta: St.Label;
 }
 
 const MUTED_OPACITY = 168;
 const POPUP_WIDTH = 400;
 
+function applySpacing(box: St.BoxLayout, spacing: number): void {
+    const layout = box.get_layout_manager() as Clutter.BoxLayout;
+    const apply = (): void => {
+        layout.spacing = spacing;
+    };
+
+    apply();
+    // St resets layout spacing from the theme node when the style changes.
+    // Run after the built-in theme handler so its reset does not win.
+    box.connect_after('style-changed', apply);
+    box.connect('notify::mapped', apply);
+}
+
 function horizontal(spacing = 0): St.BoxLayout {
     const box = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL });
-    const layout = box.get_layout_manager() as Clutter.BoxLayout;
-    layout.spacing = spacing;
+    applySpacing(box, spacing);
     box.x_align = Clutter.ActorAlign.FILL;
     box.y_align = Clutter.ActorAlign.FILL;
     return box;
@@ -51,8 +59,7 @@ function horizontal(spacing = 0): St.BoxLayout {
 
 function vertical(spacing = 0): St.BoxLayout {
     const box = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
-    const layout = box.get_layout_manager() as Clutter.BoxLayout;
-    layout.spacing = spacing;
+    applySpacing(box, spacing);
     box.x_align = Clutter.ActorAlign.FILL;
     box.y_align = Clutter.ActorAlign.FILL;
     return box;
@@ -69,22 +76,6 @@ function caption(text = ''): St.Label {
     actor.opacity = MUTED_OPACITY;
     actor.clutter_text.line_wrap = true;
     return actor;
-}
-
-function windowLevel(window: UsageWindow): StatusLevel {
-    if (window.limited || window.percent >= 100) {
-        return 'limited';
-    }
-
-    if (window.percent >= 90) {
-        return 'critical';
-    }
-
-    if (window.percent >= 75) {
-        return 'warning';
-    }
-
-    return 'ok';
 }
 
 function peakDotClass(peak: PeakState): string {
@@ -112,9 +103,7 @@ export class PopupContent {
     private _dataBox!: St.BoxLayout;
     private _gauge!: MeterGauge;
     private _heroRemaining!: St.Label;
-    private _heroUsed!: St.Label;
     private _heroReset!: St.Label;
-    private _heroMoney!: St.Label;
     private _rollingRow!: WindowRow;
     private _weeklyRow!: WindowRow;
 
@@ -124,13 +113,10 @@ export class PopupContent {
 
     private _peakBox!: St.BoxLayout;
     private _peakStatus!: St.Label;
-    private _peakCountdown!: St.Label;
     private _peakStrip!: PeakStrip;
 
     private _tokensBox!: St.BoxLayout;
-    private _inputValue!: St.Label;
-    private _outputValue!: St.Label;
-    private _reasoningValue!: St.Label;
+    private _tokenLine!: St.Label;
     private _tokensFoot!: St.Label;
 
     private _statusLabel!: St.Label;
@@ -157,7 +143,6 @@ export class PopupContent {
         const now = new Date(nowMs);
         const showPeak = this._settings.get_boolean('show-peak');
         const showTokens = this._settings.get_boolean('show-tokens');
-        const showEstimate = this._settings.get_boolean('show-estimate');
         const hasLimits = state.limits !== null;
 
         if (state.limits) {
@@ -181,7 +166,7 @@ export class PopupContent {
         }
 
         if (state.limits) {
-            this._renderLimits(state, nowMs, showEstimate);
+            this._renderLimits(state, nowMs);
         } else {
             this._renderEmpty(state);
             this._statusLabel.text = '';
@@ -223,44 +208,30 @@ export class PopupContent {
     }
 
     private _buildData(): void {
-        this._dataBox = vertical(28);
+        this._dataBox = vertical(24);
         this._dataBox.x_expand = true;
 
-        const hero = vertical(12);
+        const hero = vertical(8);
         hero.x_expand = true;
 
         const heroTop = horizontal(8);
         heroTop.x_expand = true;
-        const heroCaption = caption('This month');
+        const heroCaption = label('Monthly allowance', 'ogm-body');
         heroCaption.x_expand = true;
-        this._heroReset = caption();
-        this._heroReset.x_align = Clutter.ActorAlign.END;
-        heroTop.add_child(heroCaption);
-        heroTop.add_child(this._heroReset);
-
-        const heroMain = horizontal(8);
-        heroMain.x_expand = true;
         this._heroRemaining = label('—', 'ogm-hero-remaining');
-        this._heroRemaining.x_expand = true;
-        this._heroUsed = label('—', 'ogm-hero-used');
-        this._heroUsed.x_align = Clutter.ActorAlign.END;
-        this._heroUsed.opacity = MUTED_OPACITY;
-        heroMain.add_child(this._heroRemaining);
-        heroMain.add_child(this._heroUsed);
+        this._heroRemaining.x_align = Clutter.ActorAlign.END;
+        heroTop.add_child(heroCaption);
+        heroTop.add_child(this._heroRemaining);
 
+        this._heroReset = caption();
         this._gauge = new MeterGauge();
-        this._heroMoney = label('', 'ogm-hero-estimate');
-        this._heroMoney.clutter_text.line_wrap = true;
-        this._heroMoney.x_expand = true;
-        this._heroMoney.opacity = MUTED_OPACITY;
 
         hero.add_child(heroTop);
-        hero.add_child(heroMain);
+        hero.add_child(this._heroReset);
         hero.add_child(this._gauge);
-        hero.add_child(this._heroMoney);
         this._dataBox.add_child(hero);
 
-        const windows = vertical(18);
+        const windows = vertical(12);
         windows.x_expand = true;
         this._rollingRow = this._createWindowRow('5-hour');
         this._weeklyRow = this._createWindowRow('Week');
@@ -272,26 +243,15 @@ export class PopupContent {
     }
 
     private _createWindowRow(name: string): WindowRow {
-        const box = vertical(6);
+        const box = horizontal(8);
         box.x_expand = true;
-        const top = horizontal(8);
-        top.x_expand = true;
         const nameLabel = label(name, 'ogm-body');
         nameLabel.x_expand = true;
-        const percent = label('—', 'ogm-window-percent');
-        percent.x_align = Clutter.ActorAlign.END;
-        top.add_child(nameLabel);
-        top.add_child(percent);
-
-        const bar = new MeterBar();
-
-        const reset = caption();
-        reset.x_align = Clutter.ActorAlign.END;
-
-        box.add_child(top);
-        box.add_child(bar);
-        box.add_child(reset);
-        return { box, percent, reset, bar };
+        const meta = label('—', 'ogm-window-meta');
+        meta.x_align = Clutter.ActorAlign.END;
+        box.add_child(nameLabel);
+        box.add_child(meta);
+        return { box, meta };
     }
 
     private _buildEmpty(): void {
@@ -319,75 +279,32 @@ export class PopupContent {
         this._peakStatus = label('—', 'ogm-body');
         this._peakStatus.clutter_text.line_wrap = true;
         this._peakStatus.x_expand = true;
-        this._peakCountdown = caption();
-        this._peakCountdown.x_expand = true;
         this._peakStrip = new PeakStrip();
-
-        const ticks = horizontal(0);
-        ticks.x_expand = true;
-        const tickLabels = ['00', '06', '12', '18', '24'];
-        for (let index = 0; index < tickLabels.length; index++) {
-            const tick = label(tickLabels[index] ?? '', 'ogm-timeline-tick');
-            tick.x_expand = true;
-            tick.opacity = 190;
-            if (index === 0) {
-                tick.x_align = Clutter.ActorAlign.START;
-            } else if (index === tickLabels.length - 1) {
-                tick.x_align = Clutter.ActorAlign.END;
-            } else {
-                tick.x_align = Clutter.ActorAlign.CENTER;
-            }
-            ticks.add_child(tick);
-        }
 
         this._peakBox.add_child(titleRow);
         this._peakBox.add_child(this._peakStatus);
-        this._peakBox.add_child(this._peakCountdown);
         this._peakBox.add_child(this._peakStrip);
-        this._peakBox.add_child(ticks);
         this.widget.add_child(this._peakBox);
     }
 
     private _buildTokens(): void {
-        this._tokensBox = vertical(16);
+        this._tokensBox = vertical(12);
         this._tokensBox.x_expand = true;
         const titleRow = horizontal(8);
         titleRow.x_expand = true;
         const title = label('Local tokens', 'ogm-section-title');
         title.x_expand = true;
-        const scope = caption('this device');
-        scope.x_align = Clutter.ActorAlign.END;
         titleRow.add_child(title);
-        titleRow.add_child(scope);
 
-        const values = horizontal(12);
-        values.x_expand = true;
-        const input = this._createTokenColumn('Input');
-        const output = this._createTokenColumn('Output');
-        const reasoning = this._createTokenColumn('Reasoning');
-        this._inputValue = input.value;
-        this._outputValue = output.value;
-        this._reasoningValue = reasoning.value;
-        values.add_child(input.box);
-        values.add_child(output.box);
-        values.add_child(reasoning.box);
-
+        this._tokenLine = label('—', 'ogm-token-line');
+        this._tokenLine.x_expand = true;
+        this._tokenLine.clutter_text.line_wrap = true;
         this._tokensFoot = caption();
+
         this._tokensBox.add_child(titleRow);
-        this._tokensBox.add_child(values);
+        this._tokensBox.add_child(this._tokenLine);
         this._tokensBox.add_child(this._tokensFoot);
         this.widget.add_child(this._tokensBox);
-    }
-
-    private _createTokenColumn(name: string): { box: St.BoxLayout; value: St.Label } {
-        const box = vertical(1);
-        box.x_expand = true;
-        const value = label('—', 'ogm-token-value');
-        const nameLabel = label(name, 'ogm-token-label');
-        nameLabel.opacity = MUTED_OPACITY;
-        box.add_child(value);
-        box.add_child(nameLabel);
-        return { box, value };
     }
 
     private _renderPeak(now: Date, nowMs: number): void {
@@ -405,20 +322,16 @@ export class PopupContent {
 
         if (peak.kind === 'peak') {
             const next = getNextOffPeakStart(now);
-            this._peakStatus.text = next ? `Peak until ${clock(next.getTime())}` : 'Peak now';
-            this._peakCountdown.text = next ? `${formatDuration(next.getTime() - nowMs)} left` : '';
-            this._peakCountdown.visible = next !== null;
+            this._peakStatus.text = next
+                ? `Peak until ${clock(next.getTime())} · ${formatDuration(next.getTime() - nowMs)} left`
+                : 'Peak now';
         } else if (peak.kind === 'holiday') {
             this._peakStatus.text = `${peak.holidayName ?? 'Chinese holiday'} · off-peak all day`;
-            this._peakCountdown.text = '';
-            this._peakCountdown.visible = false;
         } else {
             const next = getNextPeakWindow(now);
             this._peakStatus.text = next
-                ? `Next peak ${clock(next.startMs)}–${clock(next.endMs)}`
+                ? `Next peak ${clock(next.startMs)}–${clock(next.endMs)} · ${formatNextTransition(next.startMs, nowMs)}`
                 : 'No peak in the next 8 days';
-            this._peakCountdown.text = next ? formatNextTransition(next.startMs, nowMs) : '';
-            this._peakCountdown.visible = next !== null;
         }
 
         const ranges = segments.map(
@@ -435,11 +348,7 @@ export class PopupContent {
                 : `${peak.kind === 'holiday' ? 'Chinese holiday. ' : 'Off-peak now. '}${schedule}${coverage}${discount}`;
     }
 
-    private _renderLimits(
-        state: Readonly<ServiceState>,
-        nowMs: number,
-        showEstimate: boolean,
-    ): void {
+    private _renderLimits(state: Readonly<ServiceState>, nowMs: number): void {
         const snapshot = state.limits;
         if (!snapshot) {
             return;
@@ -462,16 +371,9 @@ export class PopupContent {
 
         const remaining = Math.max(0, 100 - monthly.percent);
         this._heroRemaining.text = `${formatPercent(remaining)} left`;
-        this._heroUsed.text = `${formatPercent(monthly.percent)} used`;
-        this._heroReset.text = formatResetRelative(monthly.resetsAt.getTime(), nowMs).replace(
-            /^Resets/,
-            'resets',
-        );
-
-        const allowance = this._settings.get_int('monthly-allowance-cents');
-        const money = formatAllowanceEstimate(monthly.percent, allowance);
-        this._heroMoney.text = money;
-        this._heroMoney.visible = showEstimate && money.length > 0;
+        this._heroReset.text =
+            `${formatPercent(monthly.percent)} used · ` +
+            formatResetRelative(monthly.resetsAt.getTime(), nowMs).replace(/^Resets/, 'resets');
 
         this._renderWindow(this._rollingRow, snapshot.rolling, nowMs);
         this._renderWindow(this._weeklyRow, snapshot.weekly, nowMs);
@@ -488,9 +390,9 @@ export class PopupContent {
     }
 
     private _renderWindow(row: WindowRow, window: UsageWindow, nowMs: number): void {
-        row.percent.text = `${formatPercent(window.percent)} used`;
-        row.reset.text = formatResetRelative(window.resetsAt.getTime(), nowMs);
-        row.bar.setValue(window.percent, windowLevel(window));
+        row.meta.text =
+            `${formatPercent(window.percent)} used · ` +
+            formatResetRelative(window.resetsAt.getTime(), nowMs).replace(/^Resets/, 'resets');
     }
 
     private _renderEmpty(state: Readonly<ServiceState>): void {
@@ -513,9 +415,10 @@ export class PopupContent {
 
     private _renderTokens(state: Readonly<ServiceState>): void {
         if (state.stats) {
-            this._inputValue.text = formatTokens(state.stats.input);
-            this._outputValue.text = formatTokens(state.stats.output);
-            this._reasoningValue.text = formatTokens(state.stats.reasoning);
+            this._tokenLine.text =
+                `${formatTokens(state.stats.input)} input · ` +
+                `${formatTokens(state.stats.output)} output · ` +
+                `${formatTokens(state.stats.reasoning)} reasoning`;
 
             const empty =
                 state.stats.input +
@@ -533,9 +436,7 @@ export class PopupContent {
             return;
         }
 
-        this._inputValue.text = '—';
-        this._outputValue.text = '—';
-        this._reasoningValue.text = '—';
+        this._tokenLine.text = 'Input — · Output — · Reasoning —';
         if (state.statsLoading) {
             this._tokensFoot.text = 'Loading tokens…';
         } else if (state.statsError) {

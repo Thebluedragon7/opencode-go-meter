@@ -78,36 +78,19 @@
 }
 
 .ogm-hero-remaining {
-    font-size: 1.35em;
+    font-size: 1.2em;
     font-weight: 700;
     font-feature-settings: 'tnum';
 }
 
-.ogm-hero-used {
-    font-size: 0.9em;
-    font-weight: 600;
+.ogm-window-meta {
+    font-size: 0.82em;
     font-feature-settings: 'tnum';
 }
 
-.ogm-hero-estimate {
-    font-size: 0.78em;
+.ogm-token-line {
+    font-size: 0.88em;
     font-feature-settings: 'tnum';
-}
-
-.ogm-window-percent {
-    font-size: 0.92em;
-    font-weight: 700;
-    font-feature-settings: 'tnum';
-}
-
-.ogm-token-value {
-    font-size: 1.02em;
-    font-weight: 700;
-    font-feature-settings: 'tnum';
-}
-
-.ogm-token-label {
-    font-size: 0.76em;
 }
 
 .ogm-chip {
@@ -138,15 +121,6 @@
     font-size: 0.84em;
 }
 
-.ogm-bar {
-    height: 6px;
-}
-
-.ogm-timeline-tick {
-    font-size: 0.74em;
-    font-feature-settings: 'tnum';
-}
-
 .ogm-strip {
-    height: 12px;
+    height: 8px;
 }

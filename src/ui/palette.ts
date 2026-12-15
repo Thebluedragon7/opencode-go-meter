@@ -32,8 +32,7 @@ const ACCENT_BY_ENUM: Record<number, string> = {
 export const TRACK_COLOR = rgba(0.5, 0.5, 0.5, 0.22);
 export const WARNING_COLOR = colorFromHex('#e5a50a');
 export const CRITICAL_COLOR = colorFromHex('#e01b24');
-export const PEAK_COLOR = colorFromHex('#ff7800', 0.82);
-export const OFFPEAK_COLOR = colorFromHex('#2ec27e', 0.24);
+export const PEAK_COLOR = colorFromHex('#ff7800', 0.55);
 
 export function getAccentColor(): Rgba {
     const accent = St.Settings.get().accent_color;
