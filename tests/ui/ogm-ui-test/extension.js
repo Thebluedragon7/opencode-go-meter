@@ -154,7 +154,9 @@ export default class OpenCodeGoMeterUiTest extends Extension {
                             this._setDetailAndSnapshot('deepseek', 'detailDeepseek', () => {
                                 this._setDetailAndSnapshot('none', 'detailNone', () => {
                                     this._setEstimateAndSnapshot(() => {
-                                        this._write({ ok: true, ...this._results });
+                                        this._setTimeFormatAndSnapshot(() => {
+                                            this._write({ ok: true, ...this._results });
+                                        });
                                     });
                                 });
                             });
@@ -207,6 +209,16 @@ export default class OpenCodeGoMeterUiTest extends Extension {
                 text: this._indicator._content._heroMoney.text,
             };
             settings.set_boolean('show-estimate', false);
+            next();
+        });
+    }
+
+    _setTimeFormatAndSnapshot(next) {
+        const settings = this._indicator._settings;
+        settings.set_string('time-format', '12h');
+        this._schedule(300, () => {
+            this._results.time12h = this._indicator._content._peakStatus.text;
+            settings.set_string('time-format', '24h');
             next();
         });
     }

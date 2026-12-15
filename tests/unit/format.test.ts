@@ -67,7 +67,12 @@ test('formats durations, resets and relative updates', () => {
 test('formats clocks in an explicit time zone', () => {
     const instant = Date.parse('2026-12-14T01:00:00Z');
     assert.equal(formatClock(instant, 'Asia/Kathmandu'), '06:45');
+    assert.equal(formatClock(instant, 'Asia/Kathmandu', true), '6:45 AM');
     assert.equal(formatClock(instant, 'UTC'), '01:00');
+    assert.equal(
+        formatClock(Date.parse('2026-12-14T18:15:00Z'), 'Asia/Kathmandu', true),
+        '12:00 AM',
+    );
 });
 
 test('formats cache percentages and truncates long text', () => {

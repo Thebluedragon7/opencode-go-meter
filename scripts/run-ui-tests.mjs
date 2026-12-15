@@ -173,6 +173,10 @@ assert.deepEqual(payload.estimate, {
     visible: true,
     text: '≈ $43.80 of $60',
 });
+assert.ok(typeof payload.time12h === 'string' && payload.time12h.length > 0);
+if (/\d{1,2}:\d{2}/.test(payload.time12h)) {
+    assert.match(payload.time12h, /(AM|PM)/);
+}
 
 console.log('UI test passed:');
 for (const [scenario, data] of Object.entries({ healthy, limited, offline })) {

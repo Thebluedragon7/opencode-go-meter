@@ -4,6 +4,7 @@ export type WindowKey = 'rolling' | 'weekly' | 'monthly';
 export type PanelMetric =
     'monthly-used' | 'monthly-left' | 'rolling-left' | 'weekly-left' | 'least-left';
 export type PanelDetail = 'none' | 'reset' | 'deepseek';
+export type TimeFormat = '24h' | '12h';
 export type PanelPosition = 'left' | 'center' | 'right';
 export type PeakKind = 'peak' | 'off-peak' | 'holiday';
 export type StatusLevel = 'ok' | 'warning' | 'critical' | 'limited' | 'unknown';

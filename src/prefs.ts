@@ -12,6 +12,7 @@ import {
     PANEL_DETAILS,
     PANEL_METRICS,
     PANEL_POSITIONS,
+    TIME_FORMATS,
 } from './lib/constants.ts';
 import { describeError, toAppError } from './lib/errors.ts';
 import { formatPercent, formatPlanPrice } from './lib/format.ts';
@@ -25,6 +26,7 @@ const PANEL_METRIC_LABELS = [
 ];
 const PANEL_DETAIL_LABELS = ['None', 'Reset countdown', 'DeepSeek transition'];
 const PANEL_POSITION_LABELS = ['Left', 'Center', 'Right'];
+const TIME_FORMAT_LABELS = ['24-hour', '12-hour'];
 
 function panelMetricIndex(value: string): number {
     const index = PANEL_METRICS.indexOf(value as (typeof PANEL_METRICS)[number]);
@@ -38,6 +40,11 @@ function panelDetailIndex(value: string): number {
 
 function panelPositionIndex(value: string): number {
     const index = PANEL_POSITIONS.indexOf(value as (typeof PANEL_POSITIONS)[number]);
+    return index >= 0 ? index : 0;
+}
+
+function timeFormatIndex(value: string): number {
+    const index = TIME_FORMATS.indexOf(value as (typeof TIME_FORMATS)[number]);
     return index >= 0 ? index : 0;
 }
 
@@ -267,6 +274,24 @@ export default class OpenCodeGoMeterPreferences extends ExtensionPreferences {
             settings.set_boolean('show-tokens', tokensRow.active);
         });
         group.add(tokensRow);
+
+        const timeFormatRow = new Adw.ComboRow({
+            title: 'Clock format',
+            subtitle: '12-hour or 24-hour time for DeepSeek transitions.',
+        });
+        const timeFormatModel = new Gtk.StringList();
+        for (const label of TIME_FORMAT_LABELS) {
+            timeFormatModel.append(label);
+        }
+        timeFormatRow.model = timeFormatModel;
+        timeFormatRow.selected = timeFormatIndex(settings.get_string('time-format'));
+        timeFormatRow.connect('notify::selected', () => {
+            const value = TIME_FORMATS[timeFormatRow.selected];
+            if (value) {
+                settings.set_string('time-format', value);
+            }
+        });
+        group.add(timeFormatRow);
     }
 
     private _buildSourceGroup(page: Adw.PreferencesPage, settings: Gio.Settings): void {

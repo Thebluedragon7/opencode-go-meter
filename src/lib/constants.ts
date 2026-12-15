@@ -47,5 +47,6 @@ export const PANEL_METRICS = [
 ] as const;
 export const PANEL_DETAILS = ['none', 'reset', 'deepseek'] as const;
 export const PANEL_POSITIONS = ['left', 'center', 'right'] as const;
+export const TIME_FORMATS = ['24h', '12h'] as const;
 
 export const DEFAULT_OPENCODE_BINARY = 'opencode';

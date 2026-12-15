@@ -101,6 +101,17 @@
         history.
       </description>
     </key>
+    <key name="time-format" type="s">
+      <choices>
+        <choice value="24h"/>
+        <choice value="12h"/>
+      </choices>
+      <default>'24h'</default>
+      <summary>Clock format for DeepSeek times</summary>
+      <description>
+        Show DeepSeek transition and peak times in 24-hour or 12-hour format.
+      </description>
+    </key>
     <key name="opencode-binary" type="s">
       <default>'opencode'</default>
       <summary>OpenCode CLI binary</summary>

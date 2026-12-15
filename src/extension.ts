@@ -20,6 +20,7 @@ const RENDER_SETTINGS_KEYS = [
     'plan-price-cents',
     'show-peak',
     'show-tokens',
+    'time-format',
 ];
 
 export default class OpenCodeGoMeterExtension extends Extension {

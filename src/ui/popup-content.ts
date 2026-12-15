@@ -398,11 +398,14 @@ export class PopupContent {
 
         const day = getLocalDayRange(now);
         const segments = getLocalDayPeakSegments(now);
+        const hour12 = this._settings.get_string('time-format') === '12h';
+        const clock = (milliseconds: number): string =>
+            formatClock(milliseconds, undefined, hour12);
         this._peakStrip.setTimeline(day.startMs, day.endMs, segments, nowMs);
 
         if (peak.kind === 'peak') {
             const next = getNextOffPeakStart(now);
-            this._peakStatus.text = next ? `Peak until ${formatClock(next.getTime())}` : 'Peak now';
+            this._peakStatus.text = next ? `Peak until ${clock(next.getTime())}` : 'Peak now';
             this._peakCountdown.text = next ? `${formatDuration(next.getTime() - nowMs)} left` : '';
             this._peakCountdown.visible = next !== null;
         } else if (peak.kind === 'holiday') {
@@ -412,14 +415,14 @@ export class PopupContent {
         } else {
             const next = getNextPeakWindow(now);
             this._peakStatus.text = next
-                ? `Next peak ${formatClock(next.startMs)}–${formatClock(next.endMs)}`
+                ? `Next peak ${clock(next.startMs)}–${clock(next.endMs)}`
                 : 'No peak in the next 8 days';
             this._peakCountdown.text = next ? formatNextTransition(next.startMs, nowMs) : '';
             this._peakCountdown.visible = next !== null;
         }
 
         const ranges = segments.map(
-            (segment) => `${formatClock(segment.startMs)}–${formatClock(segment.endMs)}`,
+            (segment) => `${clock(segment.startMs)}–${clock(segment.endMs)}`,
         );
         const schedule = ranges.length > 0 ? `Peak today: ${ranges.join(', ')}` : 'No peak today';
         const coverage = peak.holidayDataAvailable

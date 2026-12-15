@@ -159,17 +159,24 @@ export function formatNextTransition(targetMs: number, nowMs: number): string {
     return `in ${formatDuration(targetMs - nowMs)}`;
 }
 
-export function formatClock(milliseconds: number, timeZone?: string): string {
-    const key = timeZone ?? 'local';
+export function formatClock(milliseconds: number, timeZone?: string, hour12 = false): string {
+    const key = `${timeZone ?? 'local'}:${hour12 ? '12' : '24'}`;
     let formatter = CLOCK_FORMATTERS.get(key);
     if (!formatter) {
-        formatter = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-            hourCycle: 'h23',
-            ...(timeZone ? { timeZone } : {}),
-        });
+        formatter = hour12
+            ? new Intl.DateTimeFormat('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true,
+                  ...(timeZone ? { timeZone } : {}),
+              })
+            : new Intl.DateTimeFormat('en-GB', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: false,
+                  hourCycle: 'h23',
+                  ...(timeZone ? { timeZone } : {}),
+              });
         CLOCK_FORMATTERS.set(key, formatter);
     }
 
