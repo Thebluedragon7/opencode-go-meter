@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- 24-hour and 12-hour clock format setting for DeepSeek transitions.
+
+### Changed
+
+- Reworked the popup into a plain GNOME status menu: one monthly gauge, quiet window rows, a neutral DeepSeek timeline and a compact token composition bar.
+- Replaced the local token ledger line with a total, an 8px stacked input/output/reasoning bar, a labeled dot legend and the cache-hit caption. Cache reads stay out of the bar so they do not flatten the other categories.
+- Removed the redundant “this device” caption; the **Local tokens** heading carries the scope.
+- Billing, auto-renewal and free-model quotas stay in the OpenCode Console because the local API does not expose them.
+
+### Removed
+
+- Dollar estimates, the static plan price and the related settings, formatting helpers and documentation. Percentages and reset times from the local API are the only usage figures shown.
+
+### Fixed
+
+- Reapplied `St.BoxLayout` spacing after theme style changes so sections no longer collapse together.
+
 ## [0.2.1] - 2026-12-15
 
 ### Fixed
