@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const fixtures = join(root, 'tests', 'fixtures');
+const FIXTURE_BASE_MS = Date.UTC(2026, 11, 14, 13, 0, 0);
 const state = process.env.OPENCODE_GO_METER_FAKE_STATE ?? 'healthy';
 const argv = process.argv.slice(2);
 const method = argv[1];
@@ -25,6 +26,25 @@ function output(value) {
     process.stdout.write(`${JSON.stringify(value)}\n`);
 }
 
+// Fixture reset timestamps are relative to 2026-12-14T13:00Z. Shift them into
+// the future so dev and UI fixture states never show expired resets.
+function shiftResetsToNextDay(usage) {
+    const now = new Date();
+    const baseMs = Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() + 1,
+        13,
+        0,
+        0,
+    );
+    const shiftMs = baseMs - FIXTURE_BASE_MS;
+    usage.data.go.rolling.resetsAt += shiftMs;
+    usage.data.go.weekly.resetsAt += shiftMs;
+    usage.data.go.monthly.resetsAt += shiftMs;
+    return usage;
+}
+
 function usageForState() {
     const usage = readFixture('usage-healthy.json');
     if (state === 'warning') {
@@ -40,7 +60,7 @@ function usageForState() {
         usage.data.go.rolling.limited = true;
     }
 
-    return usage;
+    return shiftResetsToNextDay(usage);
 }
 
 if (state === 'offline') {
