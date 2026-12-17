@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import { PANEL_DETAILS, PANEL_METRICS } from './constants.ts';
-import { formatCompactDuration } from './format.ts';
+import { formatDuration } from './format.ts';
 import { getNextOffPeakStart, getNextPeakStart, getPeakState } from './peak-hours.ts';
 import { getPanelMetricWindow } from './usage-model.ts';
 import type { PanelDetail, PanelMetric, ServiceState } from './types.ts';
@@ -29,7 +29,7 @@ export function getPanelDetailText(
     if (detail === 'reset') {
         const window = getPanelMetricWindow(state.limits, metric);
         const remainingMs = window.resetsAt.getTime() - nowMs;
-        return remainingMs > 0 ? `· ${formatCompactDuration(remainingMs)}` : '· soon';
+        return remainingMs > 0 ? `· ${formatDuration(remainingMs)}` : '· soon';
     }
 
     const now = new Date(nowMs);
@@ -44,5 +44,5 @@ export function getPanelDetailText(
     }
 
     const prefix = peak.kind === 'peak' ? 'off-peak' : 'peak';
-    return `· ${prefix} in ${formatCompactDuration(next.getTime() - nowMs)}`;
+    return `· ${prefix} in ${formatDuration(next.getTime() - nowMs)}`;
 }

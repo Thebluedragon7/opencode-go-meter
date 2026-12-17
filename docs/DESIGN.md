@@ -11,7 +11,7 @@ A quiet instrument, not a dashboard. The panel is a fuel gauge. The popup is a s
 ## Panel
 
 - Label: `Go 73%`, `Go 27%`, `Go 4%`, `Go 5%` or `Go 12%` depending on the chosen window.
-- Optional detail: a compact reset countdown (`· 1d`) or DeepSeek transition (`· peak in 5h`).
+- Optional detail: a compact reset countdown (`· 4h 39m`) or DeepSeek transition (`· peak in 5h 10m`).
 - Warning dot at 75%; critical dot at 90%; `Go limit` with a critical dot when a window is limited. The dot can be turned off in Settings.
 - No dot in the normal state. No peak indicator in the panel; peak belongs to the popup.
 - The panel is quiet; the popup carries detail.
@@ -60,7 +60,7 @@ Measured in the nested-shell UI test: **414×557**, content **400×437** at 1280
 - The monthly row leads with `% left`; `% used` and reset are supporting context on the next line.
 - DeepSeek times follow the configured 24-hour or 12-hour clock format.
 - `Off-peak is 50% cheaper` is a DeepSeek fact, not a claim about the Go allowance. It stays in the timeline's accessible description and the README rather than competing with the timeline.
-- The panel detail is compact (`· 1d`, `· peak in 5h`); the popup carries the full transition time.
+- The panel detail stays compact but keeps minutes (`· 4h 39m`, `· peak in 5h 10m`); the popup carries the full timeline and transition clock.
 - Errors name the next action, not a raw CLI stack trace.
 
 ## Accessibility

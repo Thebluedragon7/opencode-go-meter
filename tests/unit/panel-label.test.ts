@@ -49,7 +49,7 @@ test('renders reset detail for the selected usage window', () => {
     const nowMs = Date.parse('2026-12-14T10:00:00Z');
     assert.equal(getPanelDetailText(limits, 'monthly-left', 'reset', nowMs), '· 2d');
     assert.equal(getPanelDetailText(limits, 'rolling-left', 'reset', nowMs), '· 4h');
-    assert.equal(getPanelDetailText(limits, 'weekly-left', 'reset', nowMs), '· 6d');
+    assert.equal(getPanelDetailText(limits, 'weekly-left', 'reset', nowMs), '· 6d 14h');
     assert.equal(getPanelDetailText(limits, 'least-left', 'reset', nowMs), '· 2d');
     assert.equal(getPanelDetailText(limits, 'monthly-left', 'none', nowMs), '');
 });
@@ -67,5 +67,17 @@ test('renders the next DeepSeek transition in the panel detail', () => {
     assert.equal(
         getPanelDetailText(limits, 'monthly-used', 'deepseek', Date.parse('2026-02-16T02:00:00Z')),
         '· holiday',
+    );
+});
+
+test('keeps minutes in panel countdowns instead of truncating them to hours', () => {
+    const limits = state();
+    assert.equal(
+        getPanelDetailText(limits, 'monthly-used', 'deepseek', Date.parse('2026-12-14T02:08:00Z')),
+        '· off-peak in 1h 52m',
+    );
+    assert.equal(
+        getPanelDetailText(limits, 'rolling-left', 'reset', Date.parse('2026-12-14T09:21:00Z')),
+        '· 4h 39m',
     );
 });

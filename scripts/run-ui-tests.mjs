@@ -165,7 +165,7 @@ for (const [key, expectedBox] of positionCases) {
 }
 
 assert.equal(payload.detailReset.detailVisible, true);
-assert.match(payload.detailReset.detail, /^· \d+[dh]$/);
+assert.match(payload.detailReset.detail, /^· (?:\d+d(?: \d+h)?|\d+h(?: \d+m)?|\d+m)$/);
 assert.equal(payload.detailReset.panelLabel, 'Go 73%');
 assert.equal(payload.detailDeepseek.detailVisible, true);
 assert.match(payload.detailDeepseek.detail, /^· (peak|off-peak|holiday)/);
